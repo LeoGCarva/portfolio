@@ -8,6 +8,7 @@
   --color-soft: #b8b8b8; /* role line, current job text */
   --color-dim: #333333; /* menu links at rest, placeholders */
   --color-surface: #0d0d0d; /* image slots */
+  --color-error: #e07a6b; /* form errors (not in the design; ~7:1 on black) */
 
   --animate-nudge: nudge 2.4s ease-in-out infinite;
 

@@ -49,6 +49,7 @@ portfolio/
 └─ src/
    ├─ assets/hero/      # the 4 hero photos (imported, so Next knows their size and makes a blur placeholder)
    ├─ app/
+   │  ├─ actions.ts     # Server Action sendMessage (contact form → Resend)
    │  ├─ layout.tsx     # fonts (next/font), <html lang="pt-BR">, metadata
    │  ├─ page.tsx       # the landing page
    │  └─ globals.css    # Tailwind v4 tokens and custom utilities (see §4)
@@ -58,6 +59,8 @@ portfolio/
    │  ├─ sections/      # one component per page section
    │  │  ├─ About.tsx
    │  │  ├─ Blog.tsx      # async server component: latest Study Journal posts
+   │  │  ├─ Contact.tsx   # email, links and the form
+   │  │  ├─ ContactForm.tsx # client: useActionState + field errors
    │  │  ├─ Experience.tsx
    │  │  ├─ Projects.tsx  # client: carousel
    │  │  └─ Resume.tsx    # Currículo; checks public/curriculo.pdf at build time
@@ -115,6 +118,7 @@ Photos: copied byte-for-byte from the design's assets (same SHA-256). They are N
 | `soft` | `#B8B8B8` | Role line, current job text |
 | `dim` | `#333333` | Menu links at rest, input placeholders |
 | `surface` | `#0D0D0D` | Empty image slots |
+| `error` | `#E07A6B` | Form errors (not in the design; about 7:1 contrast on black) |
 
 ### Custom utilities (`globals.css`)
 
@@ -162,6 +166,12 @@ Reduced motion turns off every animation, transition and smooth scroll.
 - Each post is one row-wide link (new tab): date + reading time (+ "Novo") | Bodoni title (underlined on hover) + excerpt. Title and excerpt carry `lang="en"` because the Study Journal is written in English; change it if posts switch language.
 - Fewer than 3 posts → one "Em breve" row at the end.
 
+### Contato (`sections/Contact.tsx` + `ContactForm.tsx`)
+
+- Centered, as in 9.1: title, intro (with `site.replyTime`), the email as a big Bodoni link, LinkedIn and GitHub (open in a new tab once they are real URLs), then the form with underline-only inputs.
+- `ContactForm` uses `useActionState(sendMessage)`: the button shows "Enviando…" and is disabled while sending; each field gets `aria-invalid` + its error message (`aria-describedby`); a `role="status"` line below the button announces the result.
+- React 19 resets a form after its action runs; on error the action returns the typed `values`, which go back in as `defaultValue`, so nothing is lost. On success the form is cleared.
+
 ### Header and menu (`SiteHeader.tsx`)
 
 - Sticky 120px bar with a black gradient, over the hero (`-mb-[120px]`): empty | **PORTFOLIO** (links to `#inicio`) | **Menu** pill.
@@ -177,7 +187,7 @@ Placeholders in square brackets (`[Sua foto]`, `[Cargo]`…) come straight from 
 
 | File | What to fill in |
 | --- | --- |
-| `site.ts` | email, LinkedIn URL, city, availability, reply time (GitHub is already set) |
+| `site.ts` | email, LinkedIn URL, city, availability, reply time (GitHub is already set). The email shows big in Contato and in the menu |
 | `about.ts` | photo (put it in `src/assets/` and import it), caption, intro sentence, two paragraphs |
 | `experience.ts` | jobs: period, role, company, place, impact, stack. Leave `end` out for the current job |
 | `resume.ts` | summary, education, languages, tools |
@@ -194,7 +204,12 @@ Placeholders in square brackets (`[Sua foto]`, `[Cargo]`…) come straight from 
   - `lib/study-journal.ts` → `getLatestPosts(3)` is a `'use cache'` function. It fetches on the **server** (so the blog API's CORS list doesn't matter), validates the fields with zod (`slug`, `title`, `excerpt`, `publishedAt`, `readingMinutes`), builds each post URL (`/posts/<slug>`) and flags the newest post as **Novo** if it is at most 14 days old.
   - Success → `cacheLife('hours')`: part of the prerendered page, refreshed in the background at most once an hour (build output: revalidate `1h`, expire `1d`).
   - Failure (8 s timeout, HTTP error, bad JSON) → one retry after 1.5 s (the Railway service sleeps when idle), then `[]` with `cacheLife('minutes')`, so the section shows only its "Em breve" row and tries again soon. The page never breaks because of the blog.
-- **Resend:** sends the contact form to Leonardo's inbox.
+- **Resend:** sends the contact form to Leonardo's inbox (`app/actions.ts` → `sendMessage`).
+  - Validation with zod on the server (name 2–100, valid email, message 10–5000 characters); the inputs also have `required`/`type="email"`/`maxLength` so the browser catches the obvious cases first.
+  - Hidden **honeypot** field `website`: if filled (bots), the action pretends it worked and sends nothing.
+  - The email goes to `CONTACT_TO_EMAIL` with `replyTo` set to the visitor, so "Reply" answers them directly.
+  - Without `RESEND_API_KEY` or `CONTACT_TO_EMAIL`, the form shows "O formulário ainda não está configurado…" and logs `[contact] … is not set` on the server.
+  - The default sender `onboarding@resend.dev` only delivers to the email of the Resend account itself; to send from your own address, verify a domain in Resend and set `CONTACT_FROM_EMAIL`.
 
 ---
 
@@ -207,6 +222,7 @@ Copy `.env.example` to `.env.local` (git ignores `.env*` except the example).
 | `STUDY_JOURNAL_URL` | no | `https://study-journal.up.railway.app` | Base URL of the blog API and post links |
 | `RESEND_API_KEY` | for the form | — | Sending the contact email |
 | `CONTACT_TO_EMAIL` | for the form | — | Inbox that receives the contact messages |
+| `CONTACT_FROM_EMAIL` | no | `Portfolio <onboarding@resend.dev>` | Sender; needs a domain verified in Resend |
 
 ---
 
@@ -234,6 +250,7 @@ Deploy target: Vercel (not set up yet). Add the variables from §7 in the projec
 | Random pick in `lib/hero.ts`, not in the component | React's purity lint rule (`react-hooks/purity`) rejects `Math.random()` in a component body; a data helper with `connection()` is the pattern from the Next docs | — |
 | Netuno photo is only 1059×1059 | It is the file from the design | It is upscaled on wide screens (a little soft) |
 | Blog posts fetched on the server with `'use cache'` | No CORS change in the blog API; posts are in the HTML (SEO); one request per hour at most | New posts can take up to an hour to show |
+| Contact form through a **Server Action + Resend** | No API route or third-party form service; the API key stays on the server | Needs a Resend account; the free sender only reaches your own inbox |
 | Dark only | The 9.1 design is dark; the light variants belong to the other direction | People with a light system theme still see the dark site |
 
 ---
@@ -251,6 +268,13 @@ Deploy target: Vercel (not set up yet). Add the variables from §7 in the projec
 ## 11. Changelog
 
 > Add a new entry **at the top** for every change: date, what changed and why.
+
+### 2026-12-02 — Contato section and form
+
+- New `Contact` section, `ContactForm` (client) and the `sendMessage` Server Action (zod, honeypot, Resend). See §4 and §6.
+- New `error` color token; `CONTACT_FROM_EMAIL` added to `.env.example` and §7.
+- `page.tsx` now has only the real sections (no temporary placeholders left).
+- Checked in Chromium: empty submit is blocked by the browser; a 1-letter name and a 3-letter message come back with both field errors and the typed values kept; a valid message without a Resend key shows the "não está configurado" message (and the server logs it); a filled honeypot returns success and clears the form; no console errors; 1920 and 390 wide without overflow.
 
 ### 2026-12-02 — Blog section from the Study Journal
 
