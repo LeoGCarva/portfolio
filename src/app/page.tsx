@@ -3,6 +3,7 @@ import { Section } from "@/components/Section";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { About } from "@/components/sections/About";
+import { Blog } from "@/components/sections/Blog";
 import { Experience } from "@/components/sections/Experience";
 import { Projects } from "@/components/sections/Projects";
 import { Resume } from "@/components/sections/Resume";
@@ -17,10 +18,8 @@ export default function Home() {
         <Experience />
         <Projects />
         <Resume />
-        {/* Temporary: replaced as each section is built. */}
-        <Section id="blog" title="Blog">
-          <div className="min-h-[40vh]" />
-        </Section>
+        <Blog />
+        {/* Temporary: replaced when the section is built. */}
         <Section id="contato" title="Contato">
           <div className="min-h-[40vh]" />
         </Section>

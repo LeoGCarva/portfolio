@@ -57,6 +57,7 @@ portfolio/
    │  ├─ Section.tsx    # Section (anchor + Bodoni title + aside), SectionAside, ImageSlot, shared link/button classes
    │  ├─ sections/      # one component per page section
    │  │  ├─ About.tsx
+   │  │  ├─ Blog.tsx      # async server component: latest Study Journal posts
    │  │  ├─ Experience.tsx
    │  │  ├─ Projects.tsx  # client: carousel
    │  │  └─ Resume.tsx    # Currículo; checks public/curriculo.pdf at build time
@@ -71,7 +72,9 @@ portfolio/
    │  ├─ heroes.ts      # the 4 hero photos: alt text, credit, position, opacity
    │  └─ site.ts        # name, role, email, links, location, availability, CV path, section list
    └─ lib/
-      └─ hero.ts        # pickRandomHero(): connection() + Math.random()
+      ├─ format.ts      # pt-BR long dates ("30 de novembro de 2026")
+      ├─ hero.ts        # pickRandomHero(): connection() + Math.random()
+      └─ study-journal.ts # getLatestPosts(): cached fetch of the blog API
 ```
 
 ---
@@ -153,6 +156,12 @@ Reduced motion turns off every animation, transition and smooth scroll.
 - `existsSync(public/curriculo.pdf)` runs once when the page is prerendered (synchronous I/O is allowed in the static shell). Without the file, the button is rendered as a dimmed, `aria-disabled` span with "(em breve)" for screen readers, so there is never a dead link.
 - Content: "Resumo" row in Bodoni between two lines, then Formação | Idiomas | Ferramentas.
 
+### Blog (`sections/Blog.tsx`)
+
+- Aside: intro + "Abrir o Study Journal" (new tab).
+- Each post is one row-wide link (new tab): date + reading time (+ "Novo") | Bodoni title (underlined on hover) + excerpt. Title and excerpt carry `lang="en"` because the Study Journal is written in English; change it if posts switch language.
+- Fewer than 3 posts → one "Em breve" row at the end.
+
 ### Header and menu (`SiteHeader.tsx`)
 
 - Sticky 120px bar with a black gradient, over the hero (`-mb-[120px]`): empty | **PORTFOLIO** (links to `#inicio`) | **Menu** pill.
@@ -181,7 +190,10 @@ Placeholders in square brackets (`[Sua foto]`, `[Cargo]`…) come straight from 
 
 ## 6. Data and integrations
 
-- **Study Journal** (Leonardo's blog, `~/projects/blog`): `GET https://study-journal.up.railway.app/api/posts` returns the published posts, newest first.
+- **Study Journal** (Leonardo's blog, `~/projects/blog`): `GET https://study-journal.up.railway.app/api/posts` returns the published posts, newest first. (The `…-production-37c79656` URL written in the blog's CONTEXT.md returns 404; this one works.)
+  - `lib/study-journal.ts` → `getLatestPosts(3)` is a `'use cache'` function. It fetches on the **server** (so the blog API's CORS list doesn't matter), validates the fields with zod (`slug`, `title`, `excerpt`, `publishedAt`, `readingMinutes`), builds each post URL (`/posts/<slug>`) and flags the newest post as **Novo** if it is at most 14 days old.
+  - Success → `cacheLife('hours')`: part of the prerendered page, refreshed in the background at most once an hour (build output: revalidate `1h`, expire `1d`).
+  - Failure (8 s timeout, HTTP error, bad JSON) → one retry after 1.5 s (the Railway service sleeps when idle), then `[]` with `cacheLife('minutes')`, so the section shows only its "Em breve" row and tries again soon. The page never breaks because of the blog.
 - **Resend:** sends the contact form to Leonardo's inbox.
 
 ---
@@ -221,6 +233,7 @@ Deploy target: Vercel (not set up yet). Add the variables from §7 in the projec
 | Hero photos in `src/assets/` (imported), not `public/` | Next reads their size and makes a blur placeholder; the files get hashed, cacheable URLs | Adding a photo means importing it in `heroes.ts` |
 | Random pick in `lib/hero.ts`, not in the component | React's purity lint rule (`react-hooks/purity`) rejects `Math.random()` in a component body; a data helper with `connection()` is the pattern from the Next docs | — |
 | Netuno photo is only 1059×1059 | It is the file from the design | It is upscaled on wide screens (a little soft) |
+| Blog posts fetched on the server with `'use cache'` | No CORS change in the blog API; posts are in the HTML (SEO); one request per hour at most | New posts can take up to an hour to show |
 | Dark only | The 9.1 design is dark; the light variants belong to the other direction | People with a light system theme still see the dark site |
 
 ---
@@ -238,6 +251,11 @@ Deploy target: Vercel (not set up yet). Add the variables from §7 in the projec
 ## 11. Changelog
 
 > Add a new entry **at the top** for every change: date, what changed and why.
+
+### 2026-12-02 — Blog section from the Study Journal
+
+- New `Blog` section, `lib/study-journal.ts` (cached fetch + zod + retry + fallback) and `lib/format.ts` (pt-BR dates). See §4 and §6.
+- Checked: the 2 real posts show with dates, reading time and "Novo" on the newest, plus the "Em breve" row; a production build with `STUDY_JOURNAL_URL=http://localhost:9` logs the error, still builds, and the page renders with only "Em breve" (revalidate drops to 1 minute); the normal build revalidates hourly.
 
 ### 2026-12-02 — Currículo section
 
