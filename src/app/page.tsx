@@ -1,7 +1,9 @@
 import { Hero } from "@/components/Hero";
+import { Section } from "@/components/Section";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { sections } from "@/content/site";
+import { About } from "@/components/sections/About";
+import { Experience } from "@/components/sections/Experience";
 
 export default function Home() {
   return (
@@ -9,15 +11,21 @@ export default function Home() {
       <SiteHeader />
       <Hero />
       <main>
-        {sections.map((section) => (
-          <section
-            key={section.id}
-            id={section.id}
-            className="gutter-x section-pt min-h-[60vh] scroll-mt-[120px]"
-          >
-            <h2 className="type-section">{section.label}</h2>
-          </section>
-        ))}
+        <About />
+        <Experience />
+        {/* Temporary: replaced as each section is built. */}
+        <Section id="projetos" title="Projetos">
+          <div className="min-h-[40vh]" />
+        </Section>
+        <Section id="curriculo" title="Currículo">
+          <div className="min-h-[40vh]" />
+        </Section>
+        <Section id="blog" title="Blog">
+          <div className="min-h-[40vh]" />
+        </Section>
+        <Section id="contato" title="Contato">
+          <div className="min-h-[40vh]" />
+        </Section>
       </main>
       <SiteFooter />
     </div>

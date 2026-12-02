@@ -54,10 +54,16 @@ portfolio/
    │  └─ globals.css    # Tailwind v4 tokens and custom utilities (see §4)
    ├─ components/
    │  ├─ Hero.tsx       # hero; the photo + credit stream in per request
+   │  ├─ Section.tsx    # Section (anchor + Bodoni title + aside), SectionAside, ImageSlot, shared link/button classes
+   │  ├─ sections/      # one component per page section
+   │  │  ├─ About.tsx
+   │  │  └─ Experience.tsx
    │  ├─ SiteHeader.tsx # client: sticky top bar + full-screen menu (<dialog>)
    │  ├─ SiteFooter.tsx
    │  └─ icons.tsx      # line icons from the design (menu, close, arrows)
    ├─ content/
+   │  ├─ about.ts       # Sobre: photo, caption, intro sentence, two paragraphs
+   │  ├─ experience.ts  # jobs, newest first
    │  ├─ heroes.ts      # the 4 hero photos: alt text, credit, position, opacity
    │  └─ site.ts        # name, role, email, links, location, availability, CV path, section list
    └─ lib/
@@ -122,6 +128,12 @@ Reduced motion turns off every animation, transition and smooth scroll.
 - Overlays from 9.1: black radial ellipse behind the name and a 240px fade to black at the bottom.
 - Scroll cue (round arrow → `#sobre`): bottom center on desktop; on phones it sits under "Frontend developer" so it doesn't overlap the credit.
 
+### Sections (`Section.tsx` + `sections/`)
+
+- Every section uses `<Section id title aside>`: `aria-labelledby` on the title, `scroll-margin-top: 120px` so anchors land under the sticky bar, `section-pt` and `section-gap` spacing.
+- **Sobre:** 4:5 photo slot (or the real photo via `next/image`), Bodoni intro sentence (max 22ch), two muted paragraphs, a list with top borders (Localização / Foco / Disponibilidade).
+- **Experiência:** "Ver currículo completo" → `#curriculo`. Rows: period (200px) | role in Bodoni + company | impact + stack. The current job (first, no `end`) has an ivory period and lighter impact text.
+
 ### Header and menu (`SiteHeader.tsx`)
 
 - Sticky 120px bar with a black gradient, over the hero (`-mb-[120px]`): empty | **PORTFOLIO** (links to `#inicio`) | **Menu** pill.
@@ -133,7 +145,15 @@ Reduced motion turns off every animation, transition and smooth scroll.
 
 ## 5. Content still to fill in
 
-Placeholders in square brackets (`[Sua foto]`, `[Cargo]`…) come straight from the design and wait for real content.
+Placeholders in square brackets (`[Sua foto]`, `[Cargo]`…) come straight from the design and wait for real content. All of it lives in `src/content/`:
+
+| File | What to fill in |
+| --- | --- |
+| `site.ts` | email, LinkedIn URL, city, availability, reply time (GitHub is already set) |
+| `about.ts` | photo (put it in `src/assets/` and import it), caption, intro sentence, two paragraphs |
+| `experience.ts` | jobs: period, role, company, place, impact, stack. Leave `end` out for the current job |
+
+`site.ts` exports `isPlaceholder()`: links (`emailHref`, `linkHref`) point to `#` while their value is still a `[placeholder]`.
 
 ---
 
@@ -196,6 +216,13 @@ Deploy target: Vercel (not set up yet). Add the variables from §7 in the projec
 ## 11. Changelog
 
 > Add a new entry **at the top** for every change: date, what changed and why.
+
+### 2026-12-02 — Sobre and Experiência sections
+
+- New shared `Section`, `SectionAside` and `ImageSlot` (`Section.tsx`), plus `textLinkClass` and `primaryButtonClass` for the design's link and button styles.
+- New `About` and `Experience` sections, with their content in `src/content/about.ts` and `experience.ts` (design placeholders for now). See §4 and §5.
+- `page.tsx`: the real sections replace the temporary ones for Sobre and Experiência.
+- Checked at 1920×1080 and 390×844: matches 9.1, no horizontal overflow, no console errors.
 
 ### 2026-12-02 — Hero with a random space photo
 
