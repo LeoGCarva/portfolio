@@ -57,13 +57,15 @@ portfolio/
    │  ├─ Section.tsx    # Section (anchor + Bodoni title + aside), SectionAside, ImageSlot, shared link/button classes
    │  ├─ sections/      # one component per page section
    │  │  ├─ About.tsx
-   │  │  └─ Experience.tsx
+   │  │  ├─ Experience.tsx
+   │  │  └─ Projects.tsx  # client: carousel
    │  ├─ SiteHeader.tsx # client: sticky top bar + full-screen menu (<dialog>)
    │  ├─ SiteFooter.tsx
    │  └─ icons.tsx      # line icons from the design (menu, close, arrows)
    ├─ content/
    │  ├─ about.ts       # Sobre: photo, caption, intro sentence, two paragraphs
    │  ├─ experience.ts  # jobs, newest first
+   │  ├─ projects.ts    # carousel cards: name, category, stack, year, optional image and link
    │  ├─ heroes.ts      # the 4 hero photos: alt text, credit, position, opacity
    │  └─ site.ts        # name, role, email, links, location, availability, CV path, section list
    └─ lib/
@@ -134,6 +136,15 @@ Reduced motion turns off every animation, transition and smooth scroll.
 - **Sobre:** 4:5 photo slot (or the real photo via `next/image`), Bodoni intro sentence (max 22ch), two muted paragraphs, a list with top borders (Localização / Foco / Disponibilidade).
 - **Experiência:** "Ver currículo completo" → `#curriculo`. Rows: period (200px) | role in Bodoni + company | impact + stack. The current job (first, no `end`) has an ivory period and lighter impact text.
 
+### Projetos carousel (`sections/Projects.tsx`, client component)
+
+- From 9.1: `--cw: clamp(280px, 50vw, 940px)` card width, `--gap: clamp(24px, 2.4vw, 48px)`; the list slides with `translateX(calc(selected * -1 * (var(--cw) + var(--gap))))` in 0.7s `cubic-bezier(.2,.7,.2,1)`; cards that are not selected have opacity 0.35.
+- Controls: `aria-live` counter "n / 6", round prev/next buttons (`aria-disabled` at the ends, so focus is not lost), and 6 progress bars that are buttons (`aria-current` on the active one).
+- Extras not in the design: **arrow keys** (anywhere in the track or the bars), **swipe** on touch screens (pointer events + `touch-action: pan-y`), and **focusing a card selects it**, so Tab moves the carousel.
+- The track uses `overflow: clip`, not `hidden`: with `hidden`, focusing an off-screen card would scroll the track by itself and break the transform.
+- Clicking a card selects it. Clicking the **selected** card opens its `href` (new tab) when it has one.
+- As in 9.1, the track clips at its padding edge, so the previous card peeks into the left margin.
+
 ### Header and menu (`SiteHeader.tsx`)
 
 - Sticky 120px bar with a black gradient, over the hero (`-mb-[120px]`): empty | **PORTFOLIO** (links to `#inicio`) | **Menu** pill.
@@ -152,6 +163,7 @@ Placeholders in square brackets (`[Sua foto]`, `[Cargo]`…) come straight from 
 | `site.ts` | email, LinkedIn URL, city, availability, reply time (GitHub is already set) |
 | `about.ts` | photo (put it in `src/assets/` and import it), caption, intro sentence, two paragraphs |
 | `experience.ts` | jobs: period, role, company, place, impact, stack. Leave `end` out for the current job |
+| `projects.ts` | the 6 projects. Moedinha (the `porquinho` repo) is filled; add a 16:10 screenshot (`src/assets/projects/`) and an `href` to each |
 
 `site.ts` exports `isPlaceholder()`: links (`emailHref`, `linkHref`) point to `#` while their value is still a `[placeholder]`.
 
@@ -216,6 +228,12 @@ Deploy target: Vercel (not set up yet). Add the variables from §7 in the projec
 ## 11. Changelog
 
 > Add a new entry **at the top** for every change: date, what changed and why.
+
+### 2026-12-02 — Projetos carousel
+
+- New `Projects` client component, the 9.1 carousel, plus arrow keys, swipe and focus-to-select. Details in §4.
+- New `src/content/projects.ts`. Moedinha filled from the `porquinho` repo (Finanças pessoais; Next.js, Drizzle and Neon; 2026); the other 5 keep the design placeholders.
+- Checked in Chromium: buttons, clamping at 1/6 and 6/6, progress bars, ArrowLeft/ArrowRight from the bars, Tab selecting cards without scrolling the track, card click and a touch swipe all move the carousel as expected; 1920 and 390 wide have no horizontal overflow; no console errors.
 
 ### 2026-12-02 — Sobre and Experiência sections
 
