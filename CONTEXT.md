@@ -1,0 +1,143 @@
+# CONTEXT.md — Portfolio
+
+Reference document for the project: what the site is, how the pieces fit together, why each decision was made, and **the history of every change**. Read this file before changing anything. Whenever something changes, update the affected section and add an entry to the [Changelog](#11-changelog). This document is written in English; the site's copy is in Portuguese (pt-BR).
+
+---
+
+## 1. Overview
+
+Leonardo Carvalho's personal portfolio as a front-end developer. It is **one long page** with anchor links:
+
+| Anchor | Section | What it shows |
+| --- | --- | --- |
+| `#inicio` | Hero | Name, role and a full-bleed space photo, **picked at random on each visit** from 4 photos, with its credit |
+| `#sobre` | Sobre | Photo, intro sentence, two paragraphs, location / focus / availability |
+| `#experiencia` | Experiência | Jobs, newest first |
+| `#projetos` | Projetos | Carousel of 6 projects |
+| `#curriculo` | Currículo | Summary, education, languages, tools and a PDF download |
+| `#blog` | Blog | The 3 latest posts of the Study Journal (Leonardo's blog, another project) |
+| `#contato` | Contato | Email, LinkedIn, GitHub and a contact form that sends an email |
+
+---
+
+## 2. Stack and versions
+
+| Piece | Choice | Version | Why |
+| --- | --- | --- | --- |
+| Framework | Next.js (App Router, Turbopack) | 16.4.6 | Server-side fetch of the blog posts (no CORS), Server Action for the form, image optimization, full HTML for SEO and link previews |
+| UI | React | 19.3.0 | — |
+| Styles | Tailwind CSS v4 | 4.3.3 | Tokens in CSS (`@theme`), same as Leonardo's other projects |
+| Validation | zod | 4.x | Contact form |
+| Email | Resend | 6.x | Sends the contact form messages |
+| Language | TypeScript | 5.9 | — |
+| Package manager | pnpm | 12.21 | — |
+
+`next.config.ts` has **`cacheComponents: true`** (with `partialPrefetching: true`), the Next 16 default from `create-next-app`. With it, data is dynamic by default and must either be cached with `'use cache'` or wrapped in `<Suspense>` (see §9).
+
+---
+
+## 3. Folder structure
+
+```
+portfolio/
+├─ CONTEXT.md          # this file
+├─ CLAUDE.md           # tells Claude Code to read this file first (and imports AGENTS.md)
+├─ AGENTS.md           # Next.js agent rules (written by next dev; read node_modules/next/dist/docs)
+├─ .env.example        # template for .env.local (see §7)
+├─ next.config.ts
+├─ public/
+└─ src/app/
+   ├─ layout.tsx
+   ├─ page.tsx
+   └─ globals.css
+```
+
+---
+
+## 4. Design source
+
+- **Canvas:** "Portfólio Front-end — Direções de estilo" on Claude Design (artifact `30a8bc11-95dd-4681-bfaa-f583f4fc5b43`, https://claude.ai/artifact/71W3u7nirKzjUYhxdrDpLi).
+- **Layout followed:** artboard **"9.1 · Landing page preta (dark)"** (`project/Landing-3.dc.html`).
+- **Hero photos:** taken from the home artboards **1.1–1.4** instead of 9.1's own photo (SMACS 0723).
+
+| Hero | Artboard | Photo | Opacity / position |
+| --- | --- | --- | --- |
+| `jatos` | 1.1 · Jatos (Hubble) | Galaxy Hercules A | 1 · 50% 50% |
+| `campo-profundo` | 1.2 · Campo profundo (Webb) | Field around quasar J0100+2802 | 0.85 · 50% 50% |
+| `netuno` | 1.3 · Netuno (Webb) | Neptune and its rings | 1 · 50% 30% |
+| `ultra-deep-field` | 1.4 · Ultra Deep Field (Hubble) | Hubble Ultra Deep Field | 0.8 · 50% 50% |
+
+**Not used:** the multi-page "Jatos" artboards (2–8), the light ("claro") variants, the project layouts 3.1–3.7 and Landing 9.
+
+---
+
+## 5. Content still to fill in
+
+Placeholders in square brackets (`[Sua foto]`, `[Cargo]`…) come straight from the design and wait for real content.
+
+---
+
+## 6. Data and integrations
+
+- **Study Journal** (Leonardo's blog, `~/projects/blog`): `GET https://study-journal.up.railway.app/api/posts` returns the published posts, newest first.
+- **Resend:** sends the contact form to Leonardo's inbox.
+
+---
+
+## 7. Environment variables
+
+Copy `.env.example` to `.env.local` (git ignores `.env*` except the example).
+
+| Variable | Required | Default | Used for |
+| --- | --- | --- | --- |
+| `STUDY_JOURNAL_URL` | no | `https://study-journal.up.railway.app` | Base URL of the blog API and post links |
+| `RESEND_API_KEY` | for the form | — | Sending the contact email |
+| `CONTACT_TO_EMAIL` | for the form | — | Inbox that receives the contact messages |
+
+---
+
+## 8. Running and deploying
+
+```bash
+pnpm install
+pnpm dev      # http://localhost:3000
+pnpm build    # type check + production build
+pnpm lint
+```
+
+Deploy target: Vercel (not set up yet). Add the variables from §7 in the project settings.
+
+---
+
+## 9. Decisions and trade-offs
+
+| Decision | Reason | Cost / watch out |
+| --- | --- | --- |
+| **Next.js** instead of Vite | The Study Journal API only accepts browser requests from its `CORS_ORIGINS`; a server fetch avoids that. Also Server Actions for the form and full HTML for SEO | Needs a Node host (Vercel) instead of any static host |
+| New folder `~/projects/portfolio` | The old `~/projects/Portifolio` holds earlier static projects and stays untouched | Two similar folder names |
+| `cacheComponents` kept on (Next 16 default) | Static shell + streaming: the page is prerendered and only the random hero photo is rendered per request | Random values and fetches need `connection()` + `<Suspense>` or `'use cache'`, or the build fails |
+| Dark only | The 9.1 design is dark; the light variants belong to the other direction | People with a light system theme still see the dark site |
+
+---
+
+## 10. Working rules
+
+1. **Read this file before any change.**
+2. **After every change**, update the sections it affects and add an entry at the top of the Changelog (date, what changed, why). Commit the `CONTEXT.md` update together with the code it describes.
+3. **Commit messages:** `type/short description`, in English, lowercase. Types: `feat`, `fix`, `style`, `refactor`, `docs`, `chore`. Example: `feat/hero with random space photo`.
+4. **No Claude attribution** in commits or pull requests: no `Co-Authored-By` line and no "Generated with" line.
+5. Before using a Next.js API, check the docs bundled in `node_modules/next/dist/docs/` (this Next version differs from older material; see `AGENTS.md`).
+
+---
+
+## 11. Changelog
+
+> Add a new entry **at the top** for every change: date, what changed and why.
+
+### 2026-12-02 — Project created
+
+- Scaffolded with `create-next-app` (Next 16.4.6, TypeScript, Tailwind v4, ESLint, App Router, `src/`), git initialized by hand on `main` (`--disable-git`) so the first commit follows the commit rule.
+- Added `resend` and `zod`.
+- Added this `CONTEXT.md`, a `CLAUDE.md` that points to it, `.env.example`, and a short README.
+- `.gitignore`: `.env.example` is now tracked (`!.env.example`).
+- Why: start the portfolio from the 9.1 landing-page design (see §4) with the working rules Leonardo asked for (§10).
