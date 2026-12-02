@@ -46,10 +46,13 @@ portfolio/
 ├─ .env.example        # template for .env.local (see §7)
 ├─ next.config.ts
 ├─ public/
-└─ src/app/
-   ├─ layout.tsx
-   ├─ page.tsx
-   └─ globals.css
+└─ src/
+   ├─ app/
+   │  ├─ layout.tsx     # fonts (next/font), <html lang="pt-BR">, metadata
+   │  ├─ page.tsx       # the landing page
+   │  └─ globals.css    # Tailwind v4 tokens and custom utilities (see §4)
+   └─ content/
+      └─ site.ts        # name, role, email, links, location, availability, CV path
 ```
 
 ---
@@ -68,6 +71,38 @@ portfolio/
 | `ultra-deep-field` | 1.4 · Ultra Deep Field (Hubble) | Hubble Ultra Deep Field | 0.8 · 50% 50% |
 
 **Not used:** the multi-page "Jatos" artboards (2–8), the light ("claro") variants, the project layouts 3.1–3.7 and Landing 9.
+
+### Fonts (`src/app/layout.tsx`, all from `next/font/google`, self-hosted at build time)
+
+| Role | Font | Tailwind class | Notes |
+| --- | --- | --- | --- |
+| Section titles, project and post titles, menu | Bodoni Moda | `font-display` | Variable, with the `opsz` (optical size) axis |
+| Hero name only | Newsreader | `font-hero` | Light 300, `opsz` axis |
+| Interface and body text | Jost | `font-sans` (default) | Body size 17px |
+
+### Colors (`src/app/globals.css`, `@theme`)
+
+| Token | Hex | Used for |
+| --- | --- | --- |
+| `black` (Tailwind's) | `#000000` | Page background |
+| `ivory` | `#F2F0EC` | Text, primary buttons |
+| `line` | `#262626` | Borders, inactive progress bars |
+| `muted` | `#8C8C8C` | Support text, credits, hover borders |
+| `soft` | `#B8B8B8` | Role line, current job text |
+| `dim` | `#333333` | Menu links at rest, input placeholders |
+| `surface` | `#0D0D0D` | Empty image slots |
+
+### Custom utilities (`globals.css`)
+
+| Utility | Value |
+| --- | --- |
+| `gutter-x` | side padding `clamp(20px, 5vw, 96px)` |
+| `section-pt` | space above a section `clamp(140px, 12vw, 240px)` |
+| `section-gap` | gap between a section's header and content `clamp(48px, 4vw, 80px)` |
+| `type-section` | Bodoni section title, `clamp(56px, 7vw, 132px)` |
+| `animate-nudge` | the scroll cue arrow bobbing up and down |
+
+Reduced motion turns off every animation, transition and smooth scroll.
 
 ---
 
@@ -133,6 +168,15 @@ Deploy target: Vercel (not set up yet). Add the variables from §7 in the projec
 ## 11. Changelog
 
 > Add a new entry **at the top** for every change: date, what changed and why.
+
+### 2026-12-02 — Design tokens and fonts
+
+- `globals.css`: replaced the starter styles with the 9.1 tokens (colors, fonts, utilities, nudge animation, reduced-motion rule). See §4.
+- `layout.tsx`: Bodoni Moda, Newsreader and Jost through `next/font/google`; `lang="pt-BR"`; title, description and Open Graph from `site.ts`; dark `themeColor`.
+- New `src/content/site.ts` with Leonardo's data. Placeholders keep the design's `[brackets]`; `emailHref()` and `linkHref()` return `#` while a value is still a placeholder. GitHub is filled with `github.com/LeoGCarva` (the account of Leonardo's other repos).
+- `page.tsx`: temporary sample to check the fonts; replaced section by section next.
+- Removed the starter SVGs from `public/`.
+- Why: every section uses the same tokens, so they come first.
 
 ### 2026-12-02 — Project created
 
