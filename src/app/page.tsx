@@ -1,16 +1,13 @@
+import { Hero } from "@/components/Hero";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { sections, site } from "@/content/site";
+import { sections } from "@/content/site";
 
 export default function Home() {
   return (
     <div id="inicio" className="flex min-h-screen flex-col">
       <SiteHeader />
-      <header className="gutter-x flex h-[clamp(640px,56.25vw,1080px)] items-center">
-        <h1 className="font-hero text-[clamp(64px,7vw,134px)] leading-[0.94] font-light tracking-[-0.035em]">
-          {site.name}
-        </h1>
-      </header>
+      <Hero />
       <main>
         {sections.map((section) => (
           <section

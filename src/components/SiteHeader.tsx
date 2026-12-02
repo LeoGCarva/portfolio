@@ -9,7 +9,7 @@ const barClass =
   "gutter-x grid h-[120px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4";
 
 const brandClass =
-  "pl-[0.24em] text-xl font-medium tracking-[0.24em] whitespace-nowrap uppercase no-underline";
+  "pl-[0.24em] text-xl font-medium tracking-[0.24em] whitespace-nowrap uppercase no-underline max-sm:text-base max-sm:tracking-[0.2em]";
 
 function Pill({
   label,
@@ -19,10 +19,11 @@ function Pill({
   return (
     <button
       type="button"
-      className="inline-flex h-[52px] cursor-pointer items-center gap-3.5 justify-self-end rounded-full border border-line bg-[rgba(20,20,20,0.7)] pr-2.5 pl-[22px] text-base font-medium text-ivory backdrop-blur-[10px]"
+      className="inline-flex h-[52px] cursor-pointer items-center gap-3.5 justify-self-end rounded-full border border-line bg-[rgba(20,20,20,0.7)] pr-2.5 pl-[22px] text-base font-medium text-ivory backdrop-blur-[10px] max-sm:pl-2.5"
       {...props}
     >
-      {label}
+      {/* On phones only the icon shows; the button keeps its aria-label. */}
+      <span className="max-sm:sr-only">{label}</span>
       <span aria-hidden="true" className="inline-flex size-8 items-center justify-center rounded-full bg-line">
         {icon}
       </span>

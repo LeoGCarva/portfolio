@@ -47,16 +47,21 @@ portfolio/
 ├─ next.config.ts
 ├─ public/
 └─ src/
+   ├─ assets/hero/      # the 4 hero photos (imported, so Next knows their size and makes a blur placeholder)
    ├─ app/
    │  ├─ layout.tsx     # fonts (next/font), <html lang="pt-BR">, metadata
    │  ├─ page.tsx       # the landing page
    │  └─ globals.css    # Tailwind v4 tokens and custom utilities (see §4)
    ├─ components/
+   │  ├─ Hero.tsx       # hero; the photo + credit stream in per request
    │  ├─ SiteHeader.tsx # client: sticky top bar + full-screen menu (<dialog>)
    │  ├─ SiteFooter.tsx
    │  └─ icons.tsx      # line icons from the design (menu, close, arrows)
-   └─ content/
-      └─ site.ts        # name, role, email, links, location, availability, CV path, section list
+   ├─ content/
+   │  ├─ heroes.ts      # the 4 hero photos: alt text, credit, position, opacity
+   │  └─ site.ts        # name, role, email, links, location, availability, CV path, section list
+   └─ lib/
+      └─ hero.ts        # pickRandomHero(): connection() + Math.random()
 ```
 
 ---
@@ -73,6 +78,8 @@ portfolio/
 | `campo-profundo` | 1.2 · Campo profundo (Webb) | Field around quasar J0100+2802 | 0.85 · 50% 50% |
 | `netuno` | 1.3 · Netuno (Webb) | Neptune and its rings | 1 · 50% 30% |
 | `ultra-deep-field` | 1.4 · Ultra Deep Field (Hubble) | Hubble Ultra Deep Field | 0.8 · 50% 50% |
+
+Photos: copied byte-for-byte from the design's assets (same SHA-256). They are NASA/ESA/CSA/STScI images; the credit line from each artboard is shown with the photo.
 
 **Not used:** the multi-page "Jatos" artboards (2–8), the light ("claro") variants, the project layouts 3.1–3.7 and Landing 9.
 
@@ -108,10 +115,18 @@ portfolio/
 
 Reduced motion turns off every animation, transition and smooth scroll.
 
+### Hero (`Hero.tsx`)
+
+- Height `clamp(640px, 56.25vw, 1080px)`; on phones (below `md`) the full screen height, at least 640px.
+- Everything is prerendered except `RandomPhoto`, which sits in `<Suspense fallback={null}>`: it calls `pickRandomHero()` (`connection()` + `Math.random()`), then renders the `next/image` photo (`fill`, `sizes="100vw"`, blur placeholder, `loading="eager"`, `fetchPriority="high"`) and its credit. The build marks `/` as **Partial Prerender** (◐).
+- Overlays from 9.1: black radial ellipse behind the name and a 240px fade to black at the bottom.
+- Scroll cue (round arrow → `#sobre`): bottom center on desktop; on phones it sits under "Frontend developer" so it doesn't overlap the credit.
+
 ### Header and menu (`SiteHeader.tsx`)
 
 - Sticky 120px bar with a black gradient, over the hero (`-mb-[120px]`): empty | **PORTFOLIO** (links to `#inicio`) | **Menu** pill.
 - The menu is a native `<dialog>` opened with `showModal()`. The browser traps focus in it, makes the page behind inert, closes it on **Esc** and gives focus back to the Menu button. `html:has(dialog[open])` stops the page from scrolling behind it.
+- On phones (below `sm`) the brand text is smaller and the pills show only their icon (the button keeps its `aria-label`), so "PORTFOLIO" and the pill don't collide.
 - Menu links come from `sections` in `site.ts`. A click closes the dialog first, then scrolls to the section with `scrollIntoView()` (which respects `scroll-margin-top: 120px` and reduced motion) and updates the URL hash.
 
 ---
@@ -161,6 +176,9 @@ Deploy target: Vercel (not set up yet). Add the variables from §7 in the projec
 | **Next.js** instead of Vite | The Study Journal API only accepts browser requests from its `CORS_ORIGINS`; a server fetch avoids that. Also Server Actions for the form and full HTML for SEO | Needs a Node host (Vercel) instead of any static host |
 | New folder `~/projects/portfolio` | The old `~/projects/Portifolio` holds earlier static projects and stays untouched | Two similar folder names |
 | `cacheComponents` kept on (Next 16 default) | Static shell + streaming: the page is prerendered and only the random hero photo is rendered per request | Random values and fetches need `connection()` + `<Suspense>` or `'use cache'`, or the build fails |
+| Hero photos in `src/assets/` (imported), not `public/` | Next reads their size and makes a blur placeholder; the files get hashed, cacheable URLs | Adding a photo means importing it in `heroes.ts` |
+| Random pick in `lib/hero.ts`, not in the component | React's purity lint rule (`react-hooks/purity`) rejects `Math.random()` in a component body; a data helper with `connection()` is the pattern from the Next docs | — |
+| Netuno photo is only 1059×1059 | It is the file from the design | It is upscaled on wide screens (a little soft) |
 | Dark only | The 9.1 design is dark; the light variants belong to the other direction | People with a light system theme still see the dark site |
 
 ---
@@ -178,6 +196,13 @@ Deploy target: Vercel (not set up yet). Add the variables from §7 in the projec
 ## 11. Changelog
 
 > Add a new entry **at the top** for every change: date, what changed and why.
+
+### 2026-12-02 — Hero with a random space photo
+
+- New `Hero` component following 9.1, with the photos of homes 1.1–1.4 instead of 9.1's own photo. Each visit picks one at random (`lib/hero.ts`) and shows its credit. Details in §4.
+- New `src/content/heroes.ts` and `src/assets/hero/*.jpg` (copied from the design, checksums match).
+- Phones: full-height hero, scroll arrow under the role, smaller credit; header brand smaller and icon-only pills.
+- Checked: 8 reloads showed all 4 photos, each with its own credit; desktop 1920×1080 matches the 9.1 hero; mobile 390×844 has no overlaps; `pnpm build` gives `/` as Partial Prerender; lint clean.
 
 ### 2026-12-02 — Header, menu and footer
 
