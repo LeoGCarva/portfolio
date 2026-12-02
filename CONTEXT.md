@@ -58,13 +58,15 @@ portfolio/
    │  ├─ sections/      # one component per page section
    │  │  ├─ About.tsx
    │  │  ├─ Experience.tsx
-   │  │  └─ Projects.tsx  # client: carousel
+   │  │  ├─ Projects.tsx  # client: carousel
+   │  │  └─ Resume.tsx    # Currículo; checks public/curriculo.pdf at build time
    │  ├─ SiteHeader.tsx # client: sticky top bar + full-screen menu (<dialog>)
    │  ├─ SiteFooter.tsx
    │  └─ icons.tsx      # line icons from the design (menu, close, arrows)
    ├─ content/
    │  ├─ about.ts       # Sobre: photo, caption, intro sentence, two paragraphs
    │  ├─ experience.ts  # jobs, newest first
+   │  ├─ resume.ts      # Currículo: summary, education, languages, tools
    │  ├─ projects.ts    # carousel cards: name, category, stack, year, optional image and link
    │  ├─ heroes.ts      # the 4 hero photos: alt text, credit, position, opacity
    │  └─ site.ts        # name, role, email, links, location, availability, CV path, section list
@@ -145,6 +147,12 @@ Reduced motion turns off every animation, transition and smooth scroll.
 - Clicking a card selects it. Clicking the **selected** card opens its `href` (new tab) when it has one.
 - As in 9.1, the track clips at its padding edge, so the previous card peeks into the left margin.
 
+### Currículo (`sections/Resume.tsx`)
+
+- Aside: intro text + ivory "Baixar currículo em PDF" button (`download` link to `site.cvPdf`).
+- `existsSync(public/curriculo.pdf)` runs once when the page is prerendered (synchronous I/O is allowed in the static shell). Without the file, the button is rendered as a dimmed, `aria-disabled` span with "(em breve)" for screen readers, so there is never a dead link.
+- Content: "Resumo" row in Bodoni between two lines, then Formação | Idiomas | Ferramentas.
+
 ### Header and menu (`SiteHeader.tsx`)
 
 - Sticky 120px bar with a black gradient, over the hero (`-mb-[120px]`): empty | **PORTFOLIO** (links to `#inicio`) | **Menu** pill.
@@ -163,6 +171,8 @@ Placeholders in square brackets (`[Sua foto]`, `[Cargo]`…) come straight from 
 | `site.ts` | email, LinkedIn URL, city, availability, reply time (GitHub is already set) |
 | `about.ts` | photo (put it in `src/assets/` and import it), caption, intro sentence, two paragraphs |
 | `experience.ts` | jobs: period, role, company, place, impact, stack. Leave `end` out for the current job |
+| `resume.ts` | summary, education, languages, tools |
+| `public/curriculo.pdf` | the full CV. Until it exists the "Baixar currículo em PDF" button is dimmed and not a link; **rebuild/redeploy after adding it** (the check runs when the page is prerendered) |
 | `projects.ts` | the 6 projects. Moedinha (the `porquinho` repo) is filled; add a 16:10 screenshot (`src/assets/projects/`) and an `href` to each |
 
 `site.ts` exports `isPlaceholder()`: links (`emailHref`, `linkHref`) point to `#` while their value is still a `[placeholder]`.
@@ -228,6 +238,12 @@ Deploy target: Vercel (not set up yet). Add the variables from §7 in the projec
 ## 11. Changelog
 
 > Add a new entry **at the top** for every change: date, what changed and why.
+
+### 2026-12-02 — Currículo section
+
+- New `Resume` section and `src/content/resume.ts`, following 9.1. See §4.
+- The PDF button only links when `public/curriculo.pdf` exists (checked at prerender); otherwise it shows dimmed. Why: avoid a 404 download before the CV is added.
+- Checked at 1920 and 390 wide: matches 9.1, no overflow, no console errors.
 
 ### 2026-12-02 — Projetos carousel
 

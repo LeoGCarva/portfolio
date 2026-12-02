@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { About } from "@/components/sections/About";
 import { Experience } from "@/components/sections/Experience";
 import { Projects } from "@/components/sections/Projects";
+import { Resume } from "@/components/sections/Resume";
 
 export default function Home() {
   return (
@@ -14,11 +15,9 @@ export default function Home() {
       <main>
         <About />
         <Experience />
-        {/* Temporary: replaced as each section is built. */}
         <Projects />
-        <Section id="curriculo" title="Currículo">
-          <div className="min-h-[40vh]" />
-        </Section>
+        <Resume />
+        {/* Temporary: replaced as each section is built. */}
         <Section id="blog" title="Blog">
           <div className="min-h-[40vh]" />
         </Section>
