@@ -51,8 +51,12 @@ portfolio/
    │  ├─ layout.tsx     # fonts (next/font), <html lang="pt-BR">, metadata
    │  ├─ page.tsx       # the landing page
    │  └─ globals.css    # Tailwind v4 tokens and custom utilities (see §4)
+   ├─ components/
+   │  ├─ SiteHeader.tsx # client: sticky top bar + full-screen menu (<dialog>)
+   │  ├─ SiteFooter.tsx
+   │  └─ icons.tsx      # line icons from the design (menu, close, arrows)
    └─ content/
-      └─ site.ts        # name, role, email, links, location, availability, CV path
+      └─ site.ts        # name, role, email, links, location, availability, CV path, section list
 ```
 
 ---
@@ -103,6 +107,12 @@ portfolio/
 | `animate-nudge` | the scroll cue arrow bobbing up and down |
 
 Reduced motion turns off every animation, transition and smooth scroll.
+
+### Header and menu (`SiteHeader.tsx`)
+
+- Sticky 120px bar with a black gradient, over the hero (`-mb-[120px]`): empty | **PORTFOLIO** (links to `#inicio`) | **Menu** pill.
+- The menu is a native `<dialog>` opened with `showModal()`. The browser traps focus in it, makes the page behind inert, closes it on **Esc** and gives focus back to the Menu button. `html:has(dialog[open])` stops the page from scrolling behind it.
+- Menu links come from `sections` in `site.ts`. A click closes the dialog first, then scrolls to the section with `scrollIntoView()` (which respects `scroll-margin-top: 120px` and reduced motion) and updates the URL hash.
 
 ---
 
@@ -168,6 +178,15 @@ Deploy target: Vercel (not set up yet). Add the variables from §7 in the projec
 ## 11. Changelog
 
 > Add a new entry **at the top** for every change: date, what changed and why.
+
+### 2026-12-02 — Header, menu and footer
+
+- New `SiteHeader` (sticky bar + full-screen menu as a native `<dialog>`), `SiteFooter` and `icons.tsx`. Details in §4.
+- `site.ts`: new `sections` list (anchor ids and labels) shared by the menu and the page.
+- `globals.css`: no page scroll while the menu is open.
+- `page.tsx`: temporary sections with the real anchors, to test the menu links.
+- Checked in headless Chromium: focus starts on "Fechar" and stays inside the menu, Esc closes and returns focus to "Menu", `aria-expanded` follows, a menu link lands the section exactly 120px below the top, no console errors.
+- Why: native `<dialog>` gives focus trap, Esc and inert background without extra code.
 
 ### 2026-12-02 — Design tokens and fonts
 

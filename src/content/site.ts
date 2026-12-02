@@ -28,6 +28,18 @@ export const site = {
   year: 2026,
 } as const;
 
+/** Page sections, in order. `id` is the anchor (#sobre…); used by the menu. */
+export const sections = [
+  { id: "sobre", label: "Sobre" },
+  { id: "experiencia", label: "Experiência" },
+  { id: "projetos", label: "Projetos" },
+  { id: "curriculo", label: "Currículo" },
+  { id: "blog", label: "Blog" },
+  { id: "contato", label: "Contato" },
+] as const;
+
+export type SectionId = (typeof sections)[number]["id"];
+
 /** True while a value is still a [placeholder] from the design. */
 export function isPlaceholder(value: string) {
   return value.startsWith("[");

@@ -57,6 +57,11 @@
     background: var(--color-black);
   }
 
+  /* The page behind the open menu doesn't scroll. */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
   body {
     background: var(--color-black);
     color: var(--color-ivory);
