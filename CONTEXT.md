@@ -233,9 +233,12 @@ pnpm install
 pnpm dev      # http://localhost:3000
 pnpm build    # type check + production build
 pnpm lint
+pnpm start    # serve the production build (after pnpm build)
 ```
 
-Deploy target: Vercel (not set up yet). Add the variables from §7 in the project settings.
+- **Stop any running `pnpm start` before `pnpm build`.** An old server keeps running against the new `.next` folder: it serves HTML that points to CSS/JS chunks that no longer exist (404s, an unstyled and shorter page) and, when its cached blog data revalidates, it can write its old page over the new one. If that happens: stop the server, delete `.next` (except `.next/dev`, used by `pnpm dev`), build again.
+- The Study Journal is fetched **during the build** too, so `pnpm build` needs internet access; without it the build still passes and the Blog shows only "Em breve" until the next refresh (about a minute after the site starts serving).
+- Deploy target: Vercel (not set up yet). Add the variables from §7 in the project settings.
 
 ---
 
@@ -268,6 +271,11 @@ Deploy target: Vercel (not set up yet). Add the variables from §7 in the projec
 ## 11. Changelog
 
 > Add a new entry **at the top** for every change: date, what changed and why.
+
+### 2026-12-02 — Final check of the whole page
+
+- No code changes. §8 now explains the stale `pnpm start` problem found during this check and that the build fetches the blog.
+- Checked on the production build (`pnpm build` + `pnpm start`): 8 requests showed each of the 4 hero photos twice, with matching credits; the blog posts and the "Novo" badge are in the HTML; image optimizer returns 200; full-page screenshots at 1920 and 390 wide, no horizontal overflow, no console errors, one `h1` and the six section `h2`s; menu (focus, Esc, links scroll to 120 px, hash) and carousel (buttons, bars, arrow keys, Tab, click, swipe) behave as in dev; lint and types pass; `git log` has only `type/description` subjects and no attribution lines.
 
 ### 2026-12-02 — Contato section and form
 
