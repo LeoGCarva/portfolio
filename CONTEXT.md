@@ -134,7 +134,8 @@ Reduced motion turns off every animation, transition and smooth scroll.
 
 ### Hero (`Hero.tsx`)
 
-- Height `clamp(640px, 56.25vw, 1080px)`; on phones (below `md`) the full screen height, at least 640px.
+- Height: **the full screen** on every device (`h-svh`, i.e. `100svh`: the viewport with the mobile browser bars showing, so it matches what is visible when the site opens). Minimum `clamp(640px, 42vw, 760px)`: it grows with the name's font size so the scroll cue never runs into the role line on short, wide windows (e.g. 1920×600 gets 760px and scrolls a little).
+- Known issue: between about 768 and 1480px wide, the two long credits (`jatos`, `campo-profundo`) wrap to 3 lines and overlap the desktop scroll cue. It predates the full-screen height and is not fixed yet.
 - Everything is prerendered except `RandomPhoto`, which sits in `<Suspense fallback={null}>`: it calls `pickRandomHero()` (`connection()` + `Math.random()`), then renders the `next/image` photo (`fill`, `sizes="100vw"`, blur placeholder, `loading="eager"`, `fetchPriority="high"`) and its credit. The build marks `/` as **Partial Prerender** (◐).
 - Overlays from 9.1: black radial ellipse behind the name and a 240px fade to black at the bottom.
 - Scroll cue (round arrow → `#sobre`): bottom center on desktop; on phones it sits under "Frontend developer" so it doesn't overlap the credit.
@@ -271,6 +272,13 @@ pnpm start    # serve the production build (after pnpm build)
 ## 11. Changelog
 
 > Add a new entry **at the top** for every change: date, what changed and why.
+
+### 2026-12-09 — Hero fills the whole screen
+
+- `Hero.tsx`: the hero is now `100svh` tall on every screen (it was `clamp(640px, 56.25vw, 1080px)` from `md` up), with a `clamp(640px, 42vw, 760px)` minimum. See §4.
+- Why: the old height followed the screen's width, not its height. On a 1920×1080 monitor (about 950px of browser viewport) the hero was 1080px, so the scroll cue and photo credit were below the fold. On 1440×900, 1280×1024 and portrait tablets it was shorter than the screen, leaving a black band (540px on an 820×1180 tablet).
+- Checked in headless Chromium on the dev server at 12 viewports: the hero equals the viewport at 1920×950, 2560×950, 1536×730, 1440×900, 1280×1024, 820×1180 and 390×844; the minimum applies at 844×390 (640), 1920×700/600 (760), 1700×600 (714) and 1524/1280×600 (640). The role line stays at least 22px above the scroll cue in all of them; no horizontal overflow, no console errors; lint and types pass.
+- Found during the check (not changed): the credit and scroll cue overlap noted in §4.
 
 ### 2026-12-02 — Final check of the whole page
 

@@ -7,12 +7,16 @@ import { ArrowDownIcon } from "./icons";
 /**
  * Full-bleed hero. Everything is static (prerendered) except the photo and its
  * credit, which are picked at random per request and stream in through <Suspense>.
+ *
+ * It fills the screen the site opens on (100svh: the viewport with the mobile
+ * browser bars showing). The minimum height grows with the name's font size so
+ * the scroll arrow never runs into the role line on short, wide windows.
  */
 export function Hero() {
   return (
     <header
       aria-label="Início"
-      className="relative h-[clamp(640px,56.25vw,1080px)] overflow-hidden max-md:h-[max(640px,100svh)]"
+      className="relative h-svh min-h-[clamp(640px,42vw,760px)] overflow-hidden"
     >
       <Suspense fallback={null}>
         <RandomPhoto />
