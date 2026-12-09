@@ -31,7 +31,7 @@ export function Experience() {
                   {job.company}, {job.place}
                 </span>
               </div>
-              <div className="flex max-w-[60ch] min-w-0 flex-[1_1_420px] flex-col gap-3.5">
+              <div className="flex max-w-[36em] min-w-0 flex-[1_1_420px] flex-col gap-3.5">
                 <p className={`leading-[1.65] ${current ? "text-soft" : "text-muted"}`}>{job.impact}</p>
                 <span className="text-[15px] text-muted">{job.stack}</span>
               </div>

@@ -43,7 +43,8 @@ export function Projects() {
       headerClassName="gutter-x"
       aside={
         <div className="flex items-center gap-5">
-          <span aria-live="polite" className="text-[15px] tracking-[0.04em] text-muted">
+          {/* tabular-nums: every digit is equally wide, so the label doesn't twitch from 1 to 2. */}
+          <span aria-live="polite" className="text-[15px] tracking-[0.04em] text-muted tabular-nums">
             <span className="text-ivory">{selected + 1}</span> / {projects.length}
           </span>
           <button

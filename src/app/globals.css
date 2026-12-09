@@ -23,11 +23,136 @@
   }
 }
 
-/* Font families come from next/font variables set in layout.tsx. */
+/*
+ * Font families come from next/font variables set in layout.tsx ("'Jost'"…), which
+ * leave out next/font's own fallback: the matched fallbacks below replace it.
+ */
 @theme inline {
-  --font-sans: var(--font-jost), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-bodoni), ui-serif, Georgia, serif;
-  --font-hero: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-sans:
+    var(--font-jost), "Jost Fallback Arial", "Jost Fallback Roboto", "Jost Fallback DejaVu", ui-sans-serif,
+    system-ui, sans-serif;
+  --font-display:
+    var(--font-bodoni), "Bodoni Moda Fallback Times", "Bodoni Moda Fallback Noto", "Bodoni Moda Fallback DejaVu",
+    ui-serif, Georgia, serif;
+  --font-hero:
+    var(--font-newsreader), "Newsreader Fallback Times", "Newsreader Fallback Noto", "Newsreader Fallback DejaVu",
+    ui-serif, Georgia, serif;
+}
+
+/*
+ * Metric-matched fallbacks (CONTEXT.md §4, "Fonts"). Until a web font arrives, text is
+ * set in a local font resized to match it, so the swap changes the letterforms but not
+ * the layout: size-adjust is the web font's width over the local font's, measured on the
+ * site's own text, and ascent/descent are the web font's, divided by size-adjust.
+ * One family per local font, tried in order; a family whose font isn't installed is
+ * skipped: Arial / Times New Roman (Windows, macOS, iOS), Roboto / Noto Serif (Android,
+ * ChromeOS), DejaVu (Linux). Jost has a second face for weight 500, which is wider.
+ */
+@font-face {
+  font-family: "Jost Fallback Arial";
+  src: local("Arial"), local("ArialMT");
+  font-weight: 100 450;
+  size-adjust: 95.57%;
+  ascent-override: 111.96%;
+  descent-override: 39.24%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Jost Fallback Arial";
+  src: local("Arial"), local("ArialMT");
+  font-weight: 451 900;
+  size-adjust: 97.17%;
+  ascent-override: 110.12%;
+  descent-override: 38.59%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Jost Fallback Roboto";
+  src: local("Roboto"), local("Roboto Regular"), local("Roboto-Regular");
+  font-weight: 100 450;
+  size-adjust: 96.07%;
+  ascent-override: 111.38%;
+  descent-override: 39.03%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Jost Fallback Roboto";
+  src: local("Roboto"), local("Roboto Regular"), local("Roboto-Regular");
+  font-weight: 451 900;
+  size-adjust: 100.58%;
+  ascent-override: 106.38%;
+  descent-override: 37.28%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Jost Fallback DejaVu";
+  src: local("DejaVu Sans"), local("DejaVuSans");
+  font-weight: 100 450;
+  size-adjust: 84.91%;
+  ascent-override: 126.02%;
+  descent-override: 44.16%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Jost Fallback DejaVu";
+  src: local("DejaVu Sans"), local("DejaVuSans");
+  font-weight: 451 900;
+  size-adjust: 90.05%;
+  ascent-override: 118.82%;
+  descent-override: 41.64%;
+  line-gap-override: 0%;
+}
+
+/* Newsreader: matched on "Leonardo Carvalho" in weight 300, its only text. */
+@font-face {
+  font-family: "Newsreader Fallback Times";
+  src: local("Times New Roman"), local("TimesNewRomanPSMT");
+  size-adjust: 108.47%;
+  ascent-override: 67.76%;
+  descent-override: 24.43%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Newsreader Fallback Noto";
+  src: local("Noto Serif"), local("Noto Serif Regular"), local("NotoSerif-Regular");
+  size-adjust: 91.57%;
+  ascent-override: 80.27%;
+  descent-override: 28.94%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Newsreader Fallback DejaVu";
+  src: local("DejaVu Serif"), local("DejaVuSerif");
+  size-adjust: 86.61%;
+  ascent-override: 84.86%;
+  descent-override: 30.6%;
+  line-gap-override: 0%;
+}
+
+/* Bodoni Moda: matched on the section titles and on the smaller Bodoni text (post titles, lead). */
+@font-face {
+  font-family: "Bodoni Moda Fallback Times";
+  src: local("Times New Roman"), local("TimesNewRomanPSMT");
+  size-adjust: 111.75%;
+  ascent-override: 100.68%;
+  descent-override: 35.8%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Bodoni Moda Fallback Noto";
+  src: local("Noto Serif"), local("Noto Serif Regular"), local("NotoSerif-Regular");
+  size-adjust: 95.79%;
+  ascent-override: 117.44%;
+  descent-override: 41.76%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Bodoni Moda Fallback DejaVu";
+  src: local("DejaVu Serif"), local("DejaVuSerif");
+  size-adjust: 88.43%;
+  ascent-override: 127.22%;
+  descent-override: 45.23%;
+  line-gap-override: 0%;
 }
 
 /* Side padding shared by the nav, the sections and the footer. */
@@ -56,6 +181,12 @@
   html {
     scroll-behavior: smooth;
     background: var(--color-black);
+    /*
+     * Keep the scrollbar's space when the menu locks scrolling (overflow: hidden
+     * below). Without it, on systems with classic scrollbars (Windows), the menu's bar
+     * is 15px wider than the page's, so "Fechar" lands 15px right of "Menu".
+     */
+    scrollbar-gutter: stable;
   }
 
   /* The page behind the open menu doesn't scroll. */

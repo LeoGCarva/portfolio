@@ -32,7 +32,7 @@ export function Resume() {
     >
       <div className="flex flex-wrap gap-x-14 gap-y-4 border-y border-line py-11">
         <h3 className={`flex-[0_0_200px] ${labelClass}`}>Resumo</h3>
-        <p className="max-w-[34ch] min-w-0 flex-[1_1_480px] font-display text-[clamp(28px,2.4vw,44px)] leading-[1.2]">
+        <p className="max-w-[21.06em] min-w-0 flex-[1_1_480px] font-display text-[clamp(28px,2.4vw,44px)] leading-[1.2]">
           {resume.summary}
         </p>
       </div>

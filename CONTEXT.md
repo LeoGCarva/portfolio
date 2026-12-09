@@ -107,6 +107,21 @@ Photos: copied byte-for-byte from the design's assets (same SHA-256). They are N
 | Hero name only | Newsreader | `font-hero` | Light 300, `opsz` axis |
 | Interface and body text | Jost | `font-sans` (default) | Body size 17px |
 
+#### Fallback fonts (`globals.css`): no layout shift when the fonts arrive
+
+The fonts load with `display: swap`, so text first shows in a local font and then swaps. So that the swap moves nothing, each web font has **metric-matched fallbacks**: `@font-face` rules over a local font, with `size-adjust` (the web font's width over the local font's, measured on the site's own text) and the web font's ascent and descent (`ascent-override` / `descent-override`, divided by `size-adjust`). The stacks in `@theme inline` try them in order; a face whose local font isn't installed is skipped.
+
+| Web font | Windows, macOS, iOS | Android, ChromeOS | Linux |
+| --- | --- | --- | --- |
+| Jost (400, plus a face for 500, which is wider) | Arial | Roboto | DejaVu Sans |
+| Newsreader (300, measured on "Leonardo Carvalho") | Times New Roman | Noto Serif | DejaVu Serif |
+| Bodoni Moda (400, section titles and post titles) | Times New Roman | Noto Serif | DejaVu Serif |
+
+- They replace next/font's own fallback (`adjustFontFallback: false` in `layout.tsx`). That one only knows Arial and Times New Roman, so Android and Linux got an unadjusted font, and it is matched to average English text: the hero name came out 13px narrower and a Blog title wrapped to two lines.
+- **Turbopack ignores `adjustFontFallback: false`** (Next 16.4.6; webpack honors it) and still lists its fallback in `--font-jost` etc. So `layout.tsx` sets `--font-jost`, `--font-newsreader` and `--font-bodoni` again as an inline style on `<html>`, with only the web font's own family (`primaryFamily()`).
+- **Measure again when a font, a weight or the hero name changes.** Load the page, add the local font as a `FontFace`, and divide the width of the same text in the web font by its width in the local font: that is `size-adjust`. Ascent/descent of the web fonts, in em: Jost 1.07 / 0.375, Newsreader 0.735 / 0.265, Bodoni Moda 1.125 / 0.40. Liberation Sans/Serif have the same widths as Arial/Times New Roman, so they stand in for them on Linux.
+- **Max-widths are in `em`, never `ch`.** `ch` is the width of "0" in the font in use, so a `max-w-[40ch]` paragraph changed width (and re-wrapped) when the web font replaced its fallback. Jost's "0" is 0.6em and Bodoni Moda's 0.6194em: the design's 40ch is `24em`, 22ch in Bodoni is `13.63em`, and so on.
+
 ### Colors (`src/app/globals.css`, `@theme`)
 
 | Token | Hex | Used for |
@@ -154,6 +169,7 @@ Reduced motion turns off every animation, transition and smooth scroll.
 - The track uses `overflow: clip`, not `hidden`: with `hidden`, focusing an off-screen card would scroll the track by itself and break the transform.
 - Clicking a card selects it. Clicking the **selected** card opens its `href` (new tab) when it has one.
 - As in 9.1, the track clips at its padding edge, so the previous card peeks into the left margin.
+- The counter uses `tabular-nums`, so its width doesn't change between "1" and the other digits.
 
 ### Currículo (`sections/Resume.tsx`)
 
@@ -172,6 +188,7 @@ Reduced motion turns off every animation, transition and smooth scroll.
 - Centered, as in 9.1: title, intro (with `site.replyTime`), the email as a big Bodoni link, LinkedIn and GitHub (open in a new tab once they are real URLs), then the form with underline-only inputs.
 - `ContactForm` uses `useActionState(sendMessage)`: the button shows "Enviando…" and is disabled while sending; each field gets `aria-invalid` + its error message (`aria-describedby`); a `role="status"` line below the button announces the result.
 - React 19 resets a form after its action runs; on error the action returns the typed `values`, which go back in as `defaultValue`, so nothing is lost. On success the form is cleared.
+- Nothing moves when the form answers. Each field always ends with a reserved 20px line for its error (the gaps around it shrank by as much, so the spacing without errors is unchanged). The button stacks "Enviar mensagem" and "Enviando…" in one grid cell, so it keeps the longer label's width. The status line has two lines reserved, since the longer messages wrap on phones.
 
 ### Header and menu (`SiteHeader.tsx`)
 
@@ -179,6 +196,7 @@ Reduced motion turns off every animation, transition and smooth scroll.
 - The menu is a native `<dialog>` opened with `showModal()`. The browser traps focus in it, makes the page behind inert, closes it on **Esc** and gives focus back to the Menu button. `html:has(dialog[open])` stops the page from scrolling behind it.
 - On phones (below `sm`) the brand text is smaller and the pills show only their icon (the button keeps its `aria-label`), so "PORTFOLIO" and the pill don't collide.
 - Menu links come from `sections` in `site.ts`. A click closes the dialog first, then scrolls to the section with `scrollIntoView()` (which respects `scroll-margin-top: 120px` and reduced motion) and updates the URL hash.
+- `scrollbar-gutter: stable` on `html`: locking the scroll removes a classic (Windows-style) scrollbar, and without the reserved gutter the menu's bar was 15px wider than the page's, so "Fechar" sat 15px right of "Menu".
 
 ---
 
@@ -256,6 +274,9 @@ pnpm start    # serve the production build (after pnpm build)
 | Blog posts fetched on the server with `'use cache'` | No CORS change in the blog API; posts are in the HTML (SEO); one request per hour at most | New posts can take up to an hour to show |
 | Contact form through a **Server Action + Resend** | No API route or third-party form service; the API key stays on the server | Needs a Resend account; the free sender only reaches your own inbox |
 | Dark only | The 9.1 design is dark; the light variants belong to the other direction | People with a light system theme still see the dark site |
+| Own metric-matched fallback fonts instead of next/font's | next/font's fallback only exists where Arial and Times New Roman do and is matched to average English text; ours cover Android and Linux and are measured on the site's text (§4, Fonts) | The numbers must be measured again when a font, a weight or the hero name changes. Turbopack ignores `adjustFontFallback: false`, hence the inline `--font-*` override in `layout.tsx` |
+| Max-widths in `em`, not `ch` | `ch` follows the font in use, so text re-wrapped when the web font arrived | Converting a design value in ch needs the font's "0" width (Jost 0.6em, Bodoni Moda 0.6194em) |
+| `scrollbar-gutter: stable` on `html` | The open menu's bar lines up with the page's with classic scrollbars | With classic scrollbars, Chrome sizes `vw` from the width minus the gutter, so `vw`-based sizes are ~1% smaller there (1425 instead of 1440px) |
 
 ---
 
@@ -272,6 +293,17 @@ pnpm start    # serve the production build (after pnpm build)
 ## 11. Changelog
 
 > Add a new entry **at the top** for every change: date, what changed and why.
+
+### 2026-12-09 — Layout shift fixes: fonts, contact form, menu, carousel counter
+
+- Measured with the `fix-layout-shift` skill's script on production builds: each load on Slow 4G with the cache off, at 390px (4× CPU) and 1440px, plus the flows (menu → Contato, carousel, contact form with errors, without Resend, and success through the honeypot) and direct links (`/#projetos`, `/#contato`). Font setups as on Linux (DejaVu), Android (Roboto, Noto Serif) and Windows/macOS (Liberation standing in for Arial/Times New Roman, same widths).
+- **Fonts:** own metric-matched fallbacks and `ch` → `em` max-widths (§4, Fonts). Why: on Android and Linux next/font's fallback doesn't load, so the hero name moved 6–15px and changed width by up to 58px when Newsreader arrived; on every system a Blog title wrapped to two lines in the fallback and Jost re-wrapped the `ch`-wide texts, so a direct link to `#contato` moved the section 42–65px.
+- **Contact form:** reserved lines for the errors and the status, fixed-width submit button. Why: errors arriving ~0.6s after the click pushed the button 52px down, and "Enviando…" shrank the button under the pointer.
+- **Menu:** `scrollbar-gutter: stable`. Why: with classic scrollbars "Fechar" appeared 15px right of "Menu".
+- **Carousel counter:** `tabular-nums` ("1" was 2px narrower than the other digits).
+- The hero photo itself never shifted anything: it fills a box of fixed height. It only arrives late on slow connections.
+- Load CLS before → after, 390px / 1440px: Linux 0.0064 / 0.0032 → 0 / ≤0.0016; Android 0.0044 / 0.0021 → 0 / ≤0.0015; Windows/macOS 0 / 0.0007 → 0 / 0.0001. `/#contato` at 1440px: 0.0612 → 0.0006 (Linux), 0.0025 → 0 (Windows/macOS). Contact form with errors: 0.039 (390px) and 0.011 (1440px) → 0. Left: the centered uppercase labels ("FRONTEND DEVELOPER", "PORTFOLIO") still change 3–7px in width at the Jost swap, and the longest photo credit can gain a line on Android/Linux (it is absolutely positioned and pushes nothing).
+- Checked: with the fonts loaded, the page is identical to before at 390px; at 1440px only `vw`-based sizes differ, by the scrollbar gutter (§9). Lint and types pass.
 
 ### 2026-12-09 — Hero fills the whole screen
 

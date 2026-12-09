@@ -32,12 +32,12 @@ export function About() {
         </figure>
 
         <div className="flex min-w-0 flex-[1_1_480px] flex-col gap-8">
-          <p className="max-w-[22ch] font-display text-[clamp(32px,3vw,56px)] leading-[1.15] tracking-[-0.01em]">
+          <p className="max-w-[13.63em] font-display text-[clamp(32px,3vw,56px)] leading-[1.15] tracking-[-0.01em]">
             {about.lead}
           </p>
           <div className="flex flex-wrap gap-x-12 gap-y-6">
             {about.paragraphs.map((text) => (
-              <p key={text} className="max-w-[46ch] flex-[1_1_300px] leading-[1.7] text-muted">
+              <p key={text} className="max-w-[27.6em] flex-[1_1_300px] leading-[1.7] text-muted">
                 {text}
               </p>
             ))}

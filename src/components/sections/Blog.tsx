@@ -49,7 +49,7 @@ export async function Blog() {
                   {post.title}
                 </span>
                 {post.excerpt && (
-                  <span lang="en" className="max-w-[62ch] leading-[1.65] text-muted">
+                  <span lang="en" className="max-w-[37.2em] leading-[1.65] text-muted">
                     {post.excerpt}
                   </span>
                 )}

@@ -49,7 +49,9 @@ export function Section({
 export function SectionAside({ text, children }: { text: string; children?: ReactNode }) {
   return (
     <div className="flex flex-col items-start gap-6">
-      <p className="max-w-[40ch] leading-[1.65] text-muted">{text}</p>
+      {/* 24em = 40ch in Jost. Max-widths are in em, not ch: ch is the width of "0" in the
+          font in use, so it changes when the web font replaces its fallback (CONTEXT.md §4). */}
+      <p className="max-w-[24em] leading-[1.65] text-muted">{text}</p>
       {children}
     </div>
   );

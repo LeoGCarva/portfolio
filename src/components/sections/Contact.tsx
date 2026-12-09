@@ -16,7 +16,7 @@ export function Contact() {
       <h2 id="t-contato" className="type-section">
         Contato
       </h2>
-      <p className="max-w-[40ch] leading-[1.65] text-muted">
+      <p className="max-w-[24em] leading-[1.65] text-muted">
         Tem um projeto ou uma vaga? Escreva direto ou use o formulário. Respondo em até {site.replyTime}.
       </p>
       <a
