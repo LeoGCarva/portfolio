@@ -1,11 +1,11 @@
-const longDate = new Intl.DateTimeFormat("pt-BR", {
+const longDate = new Intl.DateTimeFormat("en-US", {
   day: "numeric",
   month: "long",
   year: "numeric",
   timeZone: "America/Sao_Paulo",
 });
 
-/** "2026-11-30T19:00:37Z" → "30 de novembro de 2026" (Brasília time). */
+/** "2026-11-30T19:00:37Z" → "November 30, 2026" (Brasília time). */
 export function formatLongDate(iso: string) {
   return longDate.format(new Date(iso));
 }

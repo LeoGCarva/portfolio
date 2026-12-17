@@ -1,58 +1,53 @@
-/**
- * "Experiência" section, newest first.
- * Values in [square brackets] are placeholders from the design.
- */
 export type Job = {
   start: string;
-  /** Leave out for the current job ("[Ano] até hoje"). */
   end?: string;
   role: string;
   company: string;
   place: string;
-  /** What you did and the impact, in one or two sentences. */
   impact: string;
   stack: string;
 };
 
 export const jobs: Job[] = [
   {
-    start: "[Ano]",
-    role: "[Cargo]",
-    company: "[Empresa]",
-    place: "[cidade ou remoto]",
-    impact: "[O que você fez e qual foi o impacto, em uma ou duas frases.]",
-    stack: "[Stack usada]",
+    start: "2023",
+    role: "Full-Stack Developer",
+    company: "E-Ducar",
+    place: "Remote",
+    impact: "[What you did and its impact, in one or two sentences.]",
+    stack: "TypeScript, React, Node, Vite",
   },
   {
-    start: "[Ano]",
-    end: "[ano]",
-    role: "[Cargo]",
-    company: "[Empresa]",
-    place: "[cidade ou remoto]",
-    impact: "[O que você fez e qual foi o impacto, em uma ou duas frases.]",
-    stack: "[Stack usada]",
-  },
-  {
-    start: "[Ano]",
-    end: "[ano]",
-    role: "[Cargo]",
-    company: "[Empresa]",
-    place: "[cidade ou remoto]",
-    impact: "[O que você fez e qual foi o impacto, em uma ou duas frases.]",
-    stack: "[Stack usada]",
-  },
-  {
-    start: "[Ano]",
-    end: "[ano]",
-    role: "[Cargo]",
-    company: "[Empresa]",
-    place: "[cidade ou remoto]",
-    impact: "[O que você fez e qual foi o impacto, em uma ou duas frases.]",
-    stack: "[Stack usada]",
+    start: "2022",
+    end: "2023",
+    role: "Frontend Developer",
+    company: "E-Ducar",
+    place: "Remote",
+    impact: "[What you did and its impact, in one or two sentences.]",
+    stack: "[Stack used]",
   },
 ];
 
-/** "2024 até hoje" or "2021 a 2024". */
+/** "Education", under the jobs. */
+export const education = {
+  course: "Computer Engineering",
+  school: "Universidade Virtual do Estado de São Paulo (UNIVESP)",
+  start: "2022",
+  end: "2027",
+};
+
+/** "Languages", under the jobs. Levels are lowercase: they follow a comma ("English, fluent"). */
+export const languages = [
+  { name: "English", level: "fluent" },
+  { name: "Portuguese", level: "native" },
+];
+
+/** "2024 – present" or "2021 – 2024". */
 export function jobPeriod(job: Job) {
-  return job.end ? `${job.start} a ${job.end}` : `${job.start} até hoje`;
+  return yearRange(job.start, job.end ?? "present");
+}
+
+/** "2022 – 2027": an en dash between the years. */
+export function yearRange(start: string, end: string) {
+  return `${start} – ${end}`;
 }

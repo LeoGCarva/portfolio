@@ -1,31 +1,64 @@
 import type { StaticImageData } from "next/image";
 
 /**
- * "Projetos" carousel, in display order.
- * Values in [square brackets] are placeholders from the design.
+ * "Projects" section. The first project is the featured one (big screenshot, role
+ * line); the others go in the grid below it. Values in [square brackets] are
+ * placeholders from the design.
  *
  * - image: a 16:10 screenshot. Put it in src/assets/projects/ and import it here.
- * - href: where the selected card goes when clicked (live site or repository).
+ * - liveUrl / codeUrl: "View live" and "Code on GitHub". While a value is still a
+ *   [placeholder], its link points to "#".
  */
 export type Project = {
   name: string;
   category: string;
-  stack: string;
   year: string;
+  /** Problem and result: one or two sentences (featured), one line (the others). */
+  summary: string;
+  /** Featured project only: "My role: …". */
+  role?: string;
+  tags: string[];
   image?: StaticImageData;
-  href?: string;
+  liveUrl: string;
+  codeUrl: string;
 };
 
-export const projects: Project[] = [
+export const projects: [Project, ...Project[]] = [
   {
     name: "Moedinha",
-    category: "Finanças pessoais",
-    stack: "Next.js, Drizzle e Neon",
+    category: "Personal finance",
     year: "2026",
+    summary: "[The problem the project solves and the result, in one or two sentences.]",
+    role: "[from layout to deployment]",
+    tags: ["Next.js", "Drizzle", "Neon"],
+    liveUrl: "[live site URL]",
+    codeUrl: "https://github.com/LeoGCarva/porquinho",
   },
-  { name: "[Projeto dois]", category: "[Categoria]", stack: "[stack]", year: "[ano]" },
-  { name: "[Projeto três]", category: "[Categoria]", stack: "[stack]", year: "[ano]" },
-  { name: "[Projeto quatro]", category: "[Categoria]", stack: "[stack]", year: "[ano]" },
-  { name: "[Projeto cinco]", category: "[Categoria]", stack: "[stack]", year: "[ano]" },
-  { name: "[Projeto seis]", category: "[Categoria]", stack: "[stack]", year: "[ano]" },
+  {
+    name: "[Project two]",
+    category: "[Category]",
+    year: "[Year]",
+    summary: "[Problem and result, in one line.]",
+    tags: ["[React]", "[TypeScript]", "[Next.js]"],
+    liveUrl: "[live site URL]",
+    codeUrl: "[repository URL]",
+  },
+  {
+    name: "[Project three]",
+    category: "[Category]",
+    year: "[Year]",
+    summary: "[Problem and result, in one line.]",
+    tags: ["[React]", "[TypeScript]", "[Next.js]"],
+    liveUrl: "[live site URL]",
+    codeUrl: "[repository URL]",
+  },
+  {
+    name: "[Project four]",
+    category: "[Category]",
+    year: "[Year]",
+    summary: "[Problem and result, in one line.]",
+    tags: ["[React]", "[TypeScript]", "[Next.js]"],
+    liveUrl: "[live site URL]",
+    codeUrl: "[repository URL]",
+  },
 ];

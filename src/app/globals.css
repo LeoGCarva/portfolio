@@ -1,14 +1,34 @@
 @import "tailwindcss";
 
-/* Design tokens from the 9.1 landing page (see CONTEXT.md §4). */
+/*
+ * Design tokens from the 9.2 landing page (see CONTEXT.md §4): a white page in black
+ * text, with the hero and the menu in black.
+ */
 @theme {
-  --color-ivory: #f2f0ec; /* text */
-  --color-line: #262626; /* borders, inactive bars */
-  --color-muted: #8c8c8c; /* support text, credits */
-  --color-soft: #b8b8b8; /* role line, current job text */
-  --color-dim: #333333; /* menu links at rest, placeholders */
-  --color-surface: #0d0d0d; /* image slots */
-  --color-error: #e07a6b; /* form errors (not in the design; ~7:1 on black) */
+  /* The white page (white and black are Tailwind's own). */
+  --color-muted: #6b6b6b; /* support text, labels, hover borders */
+  --color-soft: #3d3d3d; /* current job text, form status */
+  --color-line: #e2e2e2; /* borders, inactive bars */
+  --color-field: #c4c4c4; /* form field underline at rest */
+  --color-dim: #a6a6a6; /* input placeholders */
+  --color-faint: #b0b0b0; /* "Coming soon" in the Blog */
+  --color-surface: #f4f4f4; /* empty image slots */
+  --color-band: #f9f9f7; /* background of the Sobre and Blog bands */
+  --color-link-hover: #4a4a4a; /* links on hover */
+  --color-error: #b3261e; /* form errors (not in the design; ~6.5:1 on white) */
+
+  /* The black hero and menu. */
+  --color-ivory: #f2f0ec; /* text, light buttons */
+  --color-dark-body: #d9d6d0; /* hero intro sentence */
+  --color-dark-soft: #b8b8b8; /* role line, availability line */
+  --color-dark-muted: #8c8c8c; /* photo credit, short line */
+  --color-dark-dim: #777777; /* menu links at rest */
+  --color-dark-line: #262626; /* menu footer border */
+
+  /* Strong ease-out for entrances: fast start, long soft landing. */
+  --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
+  /* Gentle ease-out for the slow fade of the hero photo: brightens evenly. */
+  --ease-out-sine: cubic-bezier(0.61, 1, 0.88, 1);
 
   --animate-nudge: nudge 2.4s ease-in-out infinite;
 
@@ -23,39 +43,222 @@
   }
 }
 
-/* Font families come from next/font variables set in layout.tsx. */
+/*
+ * Font families come from next/font variables set in layout.tsx ("'Jost'"…), which
+ * leave out next/font's own fallback: the matched fallbacks below replace it.
+ */
 @theme inline {
-  --font-sans: var(--font-jost), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-bodoni), ui-serif, Georgia, serif;
-  --font-hero: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-sans:
+    var(--font-jost), "Jost Fallback Arial", "Jost Fallback Roboto", "Jost Fallback DejaVu", ui-sans-serif,
+    system-ui, sans-serif;
+  --font-display:
+    var(--font-newsreader-display), "Newsreader Display Fallback Times", "Newsreader Display Fallback Noto",
+    "Newsreader Display Fallback DejaVu", ui-serif, Georgia, serif;
+  --font-hero:
+    var(--font-newsreader), "Newsreader Fallback Times", "Newsreader Fallback Noto", "Newsreader Fallback DejaVu",
+    ui-serif, Georgia, serif;
 }
 
-/* Side padding shared by the nav, the sections and the footer. */
+/*
+ * Metric-matched fallbacks (CONTEXT.md §4, "Fonts"). Until a web font arrives, text is
+ * set in a local font resized to match it, so the swap changes the letterforms but not
+ * the layout: size-adjust is the web font's width over the local font's, measured on the
+ * site's own text, and ascent/descent are the web font's, divided by size-adjust.
+ * One family per local font, tried in order; a family whose font isn't installed is
+ * skipped: Arial / Times New Roman (Windows, macOS, iOS), Roboto / Noto Serif (Android,
+ * ChromeOS), DejaVu (Linux). Jost has a second face for weight 500, which is wider.
+ */
+@font-face {
+  font-family: "Jost Fallback Arial";
+  src: local("Arial"), local("ArialMT");
+  font-weight: 100 450;
+  size-adjust: 95.57%;
+  ascent-override: 111.96%;
+  descent-override: 39.24%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Jost Fallback Arial";
+  src: local("Arial"), local("ArialMT");
+  font-weight: 451 900;
+  size-adjust: 97.17%;
+  ascent-override: 110.12%;
+  descent-override: 38.59%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Jost Fallback Roboto";
+  src: local("Roboto"), local("Roboto Regular"), local("Roboto-Regular");
+  font-weight: 100 450;
+  size-adjust: 96.07%;
+  ascent-override: 111.38%;
+  descent-override: 39.03%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Jost Fallback Roboto";
+  src: local("Roboto"), local("Roboto Regular"), local("Roboto-Regular");
+  font-weight: 451 900;
+  size-adjust: 100.58%;
+  ascent-override: 106.38%;
+  descent-override: 37.28%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Jost Fallback DejaVu";
+  src: local("DejaVu Sans"), local("DejaVuSans");
+  font-weight: 100 450;
+  size-adjust: 84.91%;
+  ascent-override: 126.02%;
+  descent-override: 44.16%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Jost Fallback DejaVu";
+  src: local("DejaVu Sans"), local("DejaVuSans");
+  font-weight: 451 900;
+  size-adjust: 90.05%;
+  ascent-override: 118.82%;
+  descent-override: 41.64%;
+  line-gap-override: 0%;
+}
+
+/* Newsreader: matched on "Leonardo Carvalho" in weight 300, its only text. */
+@font-face {
+  font-family: "Newsreader Fallback Times";
+  src: local("Times New Roman"), local("TimesNewRomanPSMT");
+  size-adjust: 108.47%;
+  ascent-override: 67.76%;
+  descent-override: 24.43%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Newsreader Fallback Noto";
+  src: local("Noto Serif"), local("Noto Serif Regular"), local("NotoSerif-Regular");
+  size-adjust: 91.57%;
+  ascent-override: 80.27%;
+  descent-override: 28.94%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Newsreader Fallback DejaVu";
+  src: local("DejaVu Serif"), local("DejaVuSerif");
+  size-adjust: 86.61%;
+  ascent-override: 84.86%;
+  descent-override: 30.6%;
+  line-gap-override: 0%;
+}
+
+/*
+ * Newsreader for the titles (layout.tsx, newsreaderDisplay): matched on the section
+ * titles, the lead, the featured project and the email (weight 300), and on the job,
+ * project and post titles (weight 400), each at its size on a 1440px-wide window.
+ */
+@font-face {
+  font-family: "Newsreader Display Fallback Times";
+  src: local("Times New Roman"), local("TimesNewRomanPSMT");
+  font-weight: 100 350;
+  size-adjust: 102.65%;
+  ascent-override: 71.60%;
+  descent-override: 25.82%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Newsreader Display Fallback Times";
+  src: local("Times New Roman"), local("TimesNewRomanPSMT");
+  font-weight: 351 900;
+  size-adjust: 102.43%;
+  ascent-override: 71.76%;
+  descent-override: 25.87%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Newsreader Display Fallback Noto";
+  src: local("Noto Serif"), local("Noto Serif Regular"), local("NotoSerif-Regular");
+  font-weight: 100 350;
+  size-adjust: 87.50%;
+  ascent-override: 84.00%;
+  descent-override: 30.29%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Newsreader Display Fallback Noto";
+  src: local("Noto Serif"), local("Noto Serif Regular"), local("NotoSerif-Regular");
+  font-weight: 351 900;
+  size-adjust: 89.08%;
+  ascent-override: 82.51%;
+  descent-override: 29.75%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Newsreader Display Fallback DejaVu";
+  src: local("DejaVu Serif"), local("DejaVuSerif");
+  font-weight: 100 350;
+  size-adjust: 81.43%;
+  ascent-override: 90.26%;
+  descent-override: 32.54%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Newsreader Display Fallback DejaVu";
+  src: local("DejaVu Serif"), local("DejaVuSerif");
+  font-weight: 351 900;
+  size-adjust: 81.36%;
+  ascent-override: 90.34%;
+  descent-override: 32.57%;
+  line-gap-override: 0%;
+}
+
+/* Side padding of the top bar, the menu and the hero. */
 @utility gutter-x {
   padding-inline: clamp(20px, 5vw, 96px);
 }
 
-/* Space above each section and between its header and content. */
-@utility section-pt {
-  padding-top: clamp(140px, 12vw, 240px);
-}
-@utility section-gap {
-  gap: clamp(48px, 4vw, 80px);
+/* Side padding of the sections (wider than the bar's), also the footer's side margin. */
+@utility gutter-section {
+  padding-inline: clamp(24px, 10vw, 192px);
 }
 
-/* Big Bodoni section titles (Sobre, Experiência…). */
+/* Space above and below each section, and between its blocks. */
+@utility section-py {
+  padding-block: clamp(56px, 5vw, 96px);
+}
+@utility section-gap {
+  gap: clamp(40px, 3vw, 56px);
+}
+
+/*
+ * Top bar (SiteHeader), as in 9.2: slides away in 350ms and changes color in 250ms.
+ * SiteHeader adds it only once the bar's first state is set, so a page opened mid-way
+ * doesn't animate from the pre-hydration look to the white bar.
+ */
+@utility bar-motion {
+  transition:
+    translate 350ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    background-color 250ms ease,
+    color 250ms ease,
+    border-color 250ms ease;
+}
+
+/* Section titles (Projetos, Sobre…): light Newsreader. */
 @utility type-section {
   font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(56px, 7vw, 132px);
-  line-height: 0.95;
-  letter-spacing: -0.02em;
+  font-weight: 300;
+  font-size: clamp(44px, 4vw, 72px);
+  line-height: 1;
+  letter-spacing: -0.03em;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    background: var(--color-black);
+    background: var(--color-white);
+    /*
+     * Keep the scrollbar's space when the menu locks scrolling (overflow: hidden
+     * below). Without it, on systems with classic scrollbars (Windows), the menu's bar
+     * is 15px wider than the page's, so "Fechar" lands 15px right of "Menu".
+     */
+    scrollbar-gutter: stable;
   }
 
   /* The page behind the open menu doesn't scroll. */
@@ -64,22 +267,24 @@
   }
 
   body {
-    background: var(--color-black);
-    color: var(--color-ivory);
+    background: var(--color-white);
+    color: var(--color-black);
     font-family: var(--font-sans);
     font-size: 17px;
     overflow-x: clip;
   }
 
+  /* Links on the black hero and menu set their own color (text-ivory, text-white). */
   a {
-    color: var(--color-ivory);
+    color: var(--color-black);
   }
   a:hover {
-    color: var(--color-white);
+    color: var(--color-link-hover);
   }
 
+  /* currentColor: black on the page, ivory on the hero and menu. */
   :focus-visible {
-    outline: 1px solid var(--color-ivory);
+    outline: 1px solid currentColor;
     outline-offset: 4px;
   }
 
@@ -89,6 +294,139 @@
   }
 }
 
+/*
+ * Entrances (CONTEXT.md §4, "Motion"). Only opacity, transform, filter and clip-path
+ * change, so nothing ever shifts the layout. Plain CSS outside the layers, like the
+ * reduced-motion block below, which overrides them.
+ */
+
+/*
+ * Hero text: plays once when the page opens. CSS only, so it starts with the first
+ * paint, before any JS. The keyframes only have a `from`: each element animates to its
+ * own styles. `backwards` holds the first frame during the delay; once done, the
+ * animation lets go of the element.
+ * The name leads; the rest follows with shrinking gaps (110, 110, 70, 60, 50, 40, 40ms).
+ */
+[data-enter="first"] {
+  animation: enter-focus 800ms var(--ease-out-quint) 80ms backwards;
+}
+[data-enter="last"] {
+  animation: enter-focus 800ms var(--ease-out-quint) 190ms backwards;
+}
+[data-enter="rule"] {
+  animation: enter-draw 600ms var(--ease-out-quint) 300ms backwards;
+}
+[data-enter="role"] {
+  animation: enter-rise 600ms var(--ease-out-quint) 370ms backwards;
+}
+[data-enter="intro"] {
+  animation: enter-rise 600ms var(--ease-out-quint) 430ms backwards;
+}
+[data-enter="status"] {
+  animation: enter-rise 600ms var(--ease-out-quint) 480ms backwards;
+}
+[data-enter="actions"] {
+  animation: enter-rise 600ms var(--ease-out-quint) 520ms backwards;
+}
+[data-enter="cue"] {
+  animation: enter-rise 600ms var(--ease-out-quint) 560ms backwards;
+}
+[data-enter="bar"] {
+  animation: enter-fade 600ms var(--ease-out-quint) 560ms backwards;
+}
+
+/*
+ * Hero photo: on its own clock, apart from the text. Hero.tsx renders it inside
+ * [data-photo="loading"], and an inline script there switches that to "ready" once the
+ * image file has loaded. Until then the photo and its credit stay hidden, so the photo
+ * is never seen half loaded: it fades in slowly from the black hero, and the credit
+ * follows. With JS off (scripting: none) nothing waits.
+ */
+@media (scripting: enabled) {
+  [data-photo="loading"] > * {
+    opacity: 0 !important; /* !important: beats the photo's own inline opacity */
+  }
+}
+[data-photo="ready"] > img {
+  animation: enter-fade 1600ms var(--ease-out-sine) backwards;
+}
+[data-photo="ready"] > p {
+  animation: enter-fade 800ms var(--ease-out-quint) 400ms backwards;
+}
+
+@keyframes enter-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes enter-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+/* The name comes into focus while it rises. */
+@keyframes enter-focus {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+    filter: blur(6px);
+  }
+}
+/* The short line under the name draws out from its center. */
+@keyframes enter-draw {
+  from {
+    clip-path: inset(0 50%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/*
+ * Scroll reveals: ScrollReveal.tsx marks the [data-reveal] elements that start below
+ * the screen as pending and removes the mark as each one comes into view, adding a
+ * short delay when several arrive together. Without JS nothing is hidden.
+ *   data-reveal          content block: fade + 16px rise
+ *   data-reveal="title"  section title: fade + 32px rise, a bit slower
+ *   data-reveal="image"  photo: fade + wipe from the top (clip-path)
+ */
+[data-reveal] {
+  transition:
+    opacity 600ms var(--ease-out-quint),
+    transform 800ms var(--ease-out-quint);
+}
+[data-reveal="title"] {
+  transition-duration: 700ms, 1000ms;
+}
+[data-reveal="image"] {
+  /* inset(0), not none: clip-path only animates between two shapes. */
+  clip-path: inset(0);
+  transition:
+    opacity 600ms var(--ease-out-quint),
+    clip-path 1000ms var(--ease-out-quint);
+}
+
+/* Screen only: a printed page shows everything. */
+@media screen {
+  [data-reveal][data-reveal-pending] {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: none;
+  }
+  [data-reveal="title"][data-reveal-pending] {
+    transform: translateY(32px);
+  }
+  [data-reveal="image"][data-reveal-pending] {
+    transform: none;
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
+/*
+ * Reduced motion: no movement, no smooth scroll, no looping arrow. The entrances keep
+ * only their fade, without delays, so each group appears together.
+ */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -99,5 +437,19 @@
     transition: none !important;
     animation: none !important;
     scroll-behavior: auto !important;
+  }
+
+  [data-enter],
+  [data-photo="ready"] > * {
+    animation: enter-fade 400ms ease backwards !important;
+  }
+  /* !important also beats the inline stagger delay set by ScrollReveal.tsx. */
+  [data-reveal] {
+    transition: opacity 400ms ease !important;
+  }
+  [data-reveal][data-reveal-pending] {
+    transform: none;
+    clip-path: inset(0);
+    transition: none !important;
   }
 }

@@ -17,7 +17,7 @@ const postSchema = z.object({
 
 export type PostSummary = z.infer<typeof postSchema> & {
   url: string;
-  /** Newest post, published in the last 14 days → "Novo" badge. */
+  /** Newest post, published in the last 14 days → "New" badge. */
   isNew: boolean;
 };
 
