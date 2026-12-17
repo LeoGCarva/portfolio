@@ -1,173 +1,93 @@
-"use client";
-
 import Image from "next/image";
-import { useRef, useState, type CSSProperties } from "react";
 import { projects, type Project } from "@/content/projects";
-import { ArrowLeftIcon, ArrowRightIcon } from "../icons";
-import { ImageSlot, Section } from "../Section";
+import { site } from "@/content/site";
+import { ExternalLink, ImageSlot, Section, SectionAside } from "../Section";
 
-const roundButtonClass =
-  "inline-flex size-[52px] cursor-pointer items-center justify-center rounded-full border border-line bg-transparent text-ivory hover:border-muted aria-disabled:cursor-default aria-disabled:opacity-35 aria-disabled:hover:border-line";
-
-/**
- * Carousel from the 9.1 design: the track slides by one card width + gap per step.
- * Ways to move: prev/next buttons, the progress bars, clicking or focusing a card,
- * arrow keys while focus is inside, and swiping on touch screens.
- */
+/** Featured project (screenshot beside the text), then the others in a grid. */
 export function Projects() {
-  const [selected, setSelected] = useState(0);
-  const swipeStart = useRef<number | null>(null);
-  const last = projects.length - 1;
-
-  const go = (index: number) => setSelected(Math.max(0, Math.min(last, index)));
-
-  function onKeyDown(event: React.KeyboardEvent) {
-    if (event.key === "ArrowLeft") go(selected - 1);
-    else if (event.key === "ArrowRight") go(selected + 1);
-    else return;
-    event.preventDefault();
-  }
-
-  function onPointerUp(event: React.PointerEvent) {
-    if (swipeStart.current === null) return;
-    const dx = event.clientX - swipeStart.current;
-    swipeStart.current = null;
-    if (Math.abs(dx) > 50) go(selected + (dx < 0 ? 1 : -1));
-  }
+  const [featured, ...others] = projects;
 
   return (
     <Section
-      id="projetos"
-      title="Projetos"
-      className=""
-      headerClassName="gutter-x"
+      id="projects"
+      title="Projects"
       aside={
-        <div className="flex items-center gap-5">
-          {/* tabular-nums: every digit is equally wide, so the label doesn't twitch from 1 to 2. */}
-          <span aria-live="polite" className="text-[15px] tracking-[0.04em] text-muted tabular-nums">
-            <span className="text-ivory">{selected + 1}</span> / {projects.length}
-          </span>
-          <button
-            type="button"
-            aria-label="Projeto anterior"
-            aria-disabled={selected === 0}
-            onClick={() => go(selected - 1)}
-            className={roundButtonClass}
-          >
-            <ArrowLeftIcon />
-          </button>
-          <button
-            type="button"
-            aria-label="Próximo projeto"
-            aria-disabled={selected === last}
-            onClick={() => go(selected + 1)}
-            className={roundButtonClass}
-          >
-            <ArrowRightIcon />
-          </button>
-        </div>
+        <SectionAside text="A selection of what I’ve built. Each project links to its live version and its code.">
+          <ExternalLink href={site.github}>See all on GitHub</ExternalLink>
+        </SectionAside>
       }
     >
-      {/* Arrow keys work anywhere in the track or on the progress bars. */}
-      <div onKeyDown={onKeyDown} className="section-gap flex flex-col">
-        <div
-          onPointerDown={(event) => {
-            if (event.pointerType !== "mouse") swipeStart.current = event.clientX;
-          }}
-          onPointerUp={onPointerUp}
-          onPointerCancel={() => (swipeStart.current = null)}
-          // overflow-clip (not hidden): a focused off-screen card can't scroll the track by itself.
-          className="gutter-x touch-pan-y overflow-clip [--cw:clamp(280px,50vw,940px)] [--gap:clamp(24px,2.4vw,48px)]"
-        >
-          <ul
-            className="m-0 flex list-none gap-(--gap) p-0 transition-transform duration-700 ease-[cubic-bezier(0.2,0.7,0.2,1)]"
-            style={{ transform: `translateX(calc(${selected} * -1 * (var(--cw) + var(--gap))))` } as CSSProperties}
-          >
-            {projects.map((project, index) => (
-              <li
-                key={index}
-                className="flex-[0_0_var(--cw)] transition-opacity duration-500"
-                style={{ opacity: index === selected ? 1 : 0.35 }}
-              >
-                <ProjectCard
-                  project={project}
-                  selected={index === selected}
-                  onSelect={() => setSelected(index)}
-                />
-              </li>
-            ))}
-          </ul>
+      <article data-reveal className="flex flex-wrap items-center gap-x-[clamp(32px,4vw,72px)] gap-y-8">
+        <Screenshot project={featured} sizes="(max-width: 1000px) 100vw, 55vw" className="min-w-0 flex-[1.5_1_520px]" />
+        <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-5">
+          <span className="text-sm text-muted">
+            Featured project, {featured.category}, {featured.year}
+          </span>
+          <h3 className="font-display text-[clamp(40px,3.4vw,64px)] leading-[1.02] font-light tracking-[-0.03em]">
+            {featured.name}
+          </h3>
+          {/* 27.6em = 46ch in Jost. */}
+          <p className="max-w-[27.6em] text-lg leading-[1.6] text-soft">{featured.summary}</p>
+          {featured.role && <p className="text-[15px] text-muted">My role: {featured.role}</p>}
+          <Tags tags={featured.tags} />
+          <ProjectLinks project={featured} />
         </div>
+      </article>
 
-        <div className="gutter-x flex gap-2.5">
-          {projects.map((project, index) => (
-            <button
-              key={index}
-              type="button"
-              aria-label={`Ir para o projeto ${index + 1}`}
-              aria-current={index === selected}
-              onClick={() => setSelected(index)}
-              className="flex h-5 flex-1 cursor-pointer items-center border-0 bg-transparent p-0"
-            >
-              <span className={`h-px w-full ${index === selected ? "bg-ivory" : "bg-line"}`} />
-            </button>
-          ))}
-        </div>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-x-[clamp(24px,2.4vw,40px)] gap-y-12 border-t border-line pt-[clamp(40px,3vw,56px)]">
+        {others.map((project, index) => (
+          <article key={index} data-reveal className="flex flex-col gap-4">
+            <Screenshot project={project} sizes="(max-width: 768px) 100vw, 30vw" />
+            <span className="text-sm text-muted">
+              {project.category}, {project.year}
+            </span>
+            <h3 className="font-display text-[clamp(28px,2.2vw,40px)] leading-[1.1] tracking-[-0.015em]">
+              {project.name}
+            </h3>
+            <p className="text-base leading-[1.6] text-soft">{project.summary}</p>
+            <Tags tags={project.tags} />
+            <ProjectLinks project={project} />
+          </article>
+        ))}
       </div>
     </Section>
   );
 }
 
-function ProjectCard({
-  project,
-  selected,
-  onSelect,
-}: {
-  project: Project;
-  selected: boolean;
-  onSelect: () => void;
-}) {
-  const content = (
-    <>
-      {project.image ? (
-        <span className="relative block aspect-16/10 w-full overflow-hidden rounded-[2px] border border-line bg-surface group-hover:border-muted">
-          <Image
-            src={project.image}
-            alt=""
-            fill
-            sizes="(max-width: 768px) 90vw, 50vw"
-            className="object-cover"
-          />
-        </span>
-      ) : (
-        <ImageSlot label={`[Captura de ${project.name}]`} className="aspect-16/10 group-hover:border-muted" />
-      )}
-      <span className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-        <span className="font-display text-[clamp(28px,2.4vw,44px)] leading-[1.1] tracking-[-0.01em]">
-          {project.name}
-        </span>
-        <span className="text-[15px] text-muted">
-          {project.category}, {project.stack}, {project.year}
-        </span>
-      </span>
-    </>
-  );
-
-  const cardClass =
-    "group flex w-full cursor-pointer flex-col gap-7 border-0 bg-transparent p-0 text-left text-inherit no-underline";
-
-  // The selected card opens the project, if it has a link.
-  if (selected && project.href) {
-    return (
-      <a href={project.href} target="_blank" rel="noopener" aria-label={`Abrir ${project.name}`} className={cardClass}>
-        {content}
-      </a>
-    );
+function Screenshot({ project, sizes, className = "" }: { project: Project; sizes: string; className?: string }) {
+  if (!project.image) {
+    // A placeholder name keeps its own brackets out of the label: "[Project two screenshot]".
+    const name = project.name.replace(/^\[(.*)\]$/, "$1");
+    return <ImageSlot label={`[${name} screenshot]`} className={`aspect-16/10 ${className}`} />;
   }
-
   return (
-    <button type="button" onClick={onSelect} onFocus={onSelect} aria-label={`Mostrar ${project.name}`} className={cardClass}>
-      {content}
-    </button>
+    <span className={`relative block aspect-16/10 overflow-hidden rounded-[2px] border border-line bg-surface ${className}`}>
+      <Image src={project.image} alt="" fill sizes={sizes} className="object-cover" />
+    </span>
+  );
+}
+
+function Tags({ tags }: { tags: string[] }) {
+  return (
+    <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+      {tags.map((tag) => (
+        <li key={tag} className="border border-line px-3 py-1.5 text-[13px] text-soft">
+          {tag}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ProjectLinks({ project }: { project: Project }) {
+  return (
+    <div className="flex flex-wrap gap-x-7 gap-y-3">
+      <ExternalLink href={project.liveUrl} label={`View ${project.name} live`}>
+        View live
+      </ExternalLink>
+      <ExternalLink href={project.codeUrl} label={`${project.name} code on GitHub`}>
+        Code on GitHub
+      </ExternalLink>
+    </div>
   );
 }

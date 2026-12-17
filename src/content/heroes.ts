@@ -22,10 +22,10 @@ export const heroes: Hero[] = [
   {
     id: "jatos",
     image: jatos,
-    alt: "Galáxia Hercules A, com jatos de rádio cor-de-rosa saindo do núcleo, em meio a estrelas e galáxias",
+    alt: "The galaxy Hercules A, with pink radio jets streaming from its core, among stars and other galaxies",
     credit: [
-      "Galáxia Hercules A · Hubble (luz visível) + VLA (rádio)",
-      "NASA, ESA, S. Baum e C. O'Dea (RIT), R. Perley e W. Cotton (NRAO/AUI/NSF), Hubble Heritage Team (STScI/AURA)",
+      "Galaxy Hercules A · Hubble (visible light) + VLA (radio)",
+      "NASA, ESA, S. Baum and C. O’Dea (RIT), R. Perley and W. Cotton (NRAO/AUI/NSF), Hubble Heritage Team (STScI/AURA)",
     ],
     position: "50% 50%",
     opacity: 1,
@@ -33,9 +33,9 @@ export const heroes: Hero[] = [
   {
     id: "campo-profundo",
     image: campoProfundo,
-    alt: "Campo de galáxias ao redor do quasar J0100+2802, fotografado pelo telescópio James Webb",
+    alt: "A field of galaxies around the quasar J0100+2802, imaged by the James Webb Space Telescope",
     credit: [
-      "Campo ao redor do quasar J0100+2802 · James Webb (NIRCam)",
+      "Field around quasar J0100+2802 · James Webb (NIRCam)",
       "NASA, ESA, CSA, S. Lilly (ETH Zurich), D. Kashino, J. Matthee, C. Eilers, R. Simcoe, R. Bordoloi, R. Mackenzie, A. Pagan (STScI)",
     ],
     position: "50% 50%",
@@ -44,18 +44,18 @@ export const heroes: Hero[] = [
   {
     id: "netuno",
     image: netuno,
-    alt: "Netuno e seus anéis, fotografados pelo telescópio James Webb, com uma estrela brilhante acima",
-    credit: ["Netuno e seus anéis · James Webb (NIRCam)", "NASA, ESA, CSA, STScI"],
+    alt: "Neptune and its rings, imaged by the James Webb Space Telescope, with a bright star above",
+    credit: ["Neptune and its rings · James Webb (NIRCam)", "NASA, ESA, CSA, STScI"],
     position: "50% 30%",
     opacity: 1,
   },
   {
     id: "ultra-deep-field",
     image: ultraDeepField,
-    alt: "Hubble Ultra Deep Field: milhares de galáxias distantes sobre o fundo escuro",
+    alt: "Hubble Ultra Deep Field: thousands of distant galaxies against a dark background",
     credit: [
       "Hubble Ultra Deep Field · Hubble (ACS/NICMOS)",
-      "NASA, ESA, S. Beckwith (STScI) e HUDF Team",
+      "NASA, ESA, S. Beckwith (STScI) and the HUDF Team",
     ],
     position: "50% 50%",
     opacity: 0.8,

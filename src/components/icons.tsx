@@ -24,18 +24,15 @@ export function ArrowDownIcon({ className }: { className?: string }) {
   );
 }
 
-export function ArrowLeftIcon() {
+/**
+ * The "↗" after links that open another site ("View live ↗"). Drawn instead of typed:
+ * Jost has no ↗, so the character would come from a different system font on each OS.
+ * Sized in em, so it follows the link's text.
+ */
+export function ArrowUpRightIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M15 9H3M7 5L3 9l4 4" />
-    </svg>
-  );
-}
-
-export function ArrowRightIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M3 9h12M11 5l4 4-4 4" />
+    <svg className="ml-[0.3em] inline-block size-[0.62em] align-[0.02em]" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M2 8l6-6M3.5 2H8v4.5" />
     </svg>
   );
 }

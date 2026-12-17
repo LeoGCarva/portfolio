@@ -7,35 +7,34 @@ export const site = {
   firstName: "Leonardo",
   lastName: "Carvalho",
   role: "Frontend developer",
-  /** Used in the footer: "Leonardo Carvalho, desenvolvedor front-end". */
-  roleLong: "desenvolvedor front-end",
+  /** Used in the footer: "Leonardo Carvalho, frontend developer". */
+  roleLong: "frontend developer",
   description:
-    "Portfólio de Leonardo Carvalho, desenvolvedor front-end: experiência, projetos, currículo e contato.",
+    "Portfolio of Leonardo Carvalho, frontend developer: projects, experience, resume and contact.",
+  intro:
+    "4 years of experience creating fast and accessible interfaces",
 
-  email: "[seu@email.com]",
-  linkedin: "[https://www.linkedin.com/in/seu-usuario]",
+  email: "[your@email.com]",
+  linkedin: "[https://www.linkedin.com/in/your-username]",
   github: "https://github.com/LeoGCarva",
 
-  location: "[Sua cidade]",
-  focus: "Desenvolvimento front-end",
-  availability: "[Status]",
-  /** Shown at the bottom of the open menu. */
-  availabilityNote: "[Disponível para novos projetos]",
-  replyTime: "[dois dias úteis]",
+  /** Hero line under the intro, next to a glowing dot. */
+  availability: "Available for remote work",
+  /** Contact intro: "I reply within [two business days]." */
+  replyTime: "[two business days]",
 
-  /** Put the PDF at public/curriculo.pdf. */
-  cvPdf: "/curriculo.pdf",
+  /** Put the PDF at public/resume.pdf. */
+  cvPdf: "/resume.pdf",
   year: 2026,
 } as const;
 
-/** Page sections, in order. `id` is the anchor (#sobre…); used by the menu. */
+/** Page sections, in order. `id` is the anchor (#projects…); used by the top bar and the menu. */
 export const sections = [
-  { id: "sobre", label: "Sobre" },
-  { id: "experiencia", label: "Experiência" },
-  { id: "projetos", label: "Projetos" },
-  { id: "curriculo", label: "Currículo" },
+  { id: "projects", label: "Projects" },
+  { id: "about", label: "About" },
+  { id: "experience", label: "Experience" },
   { id: "blog", label: "Blog" },
-  { id: "contato", label: "Contato" },
+  { id: "contact", label: "Contact" },
 ] as const;
 
 export type SectionId = (typeof sections)[number]["id"];
@@ -48,9 +47,4 @@ export function isPlaceholder(value: string) {
 /** mailto: link, or "#" while the email is a placeholder. */
 export function emailHref(email: string = site.email) {
   return isPlaceholder(email) ? "#" : `mailto:${email}`;
-}
-
-/** External link, or "#" while it is a placeholder. */
-export function linkHref(url: string) {
-  return isPlaceholder(url) ? "#" : url;
 }

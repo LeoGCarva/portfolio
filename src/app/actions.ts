@@ -17,19 +17,19 @@ const schema = z.object({
   name: z
     .string()
     .trim()
-    .min(2, "Diga como posso te chamar.")
-    .max(100, "Use no máximo 100 caracteres."),
-  email: z.email("Confira o e-mail.").max(200, "Use no máximo 200 caracteres."),
+    .min(2, "Tell me what to call you.")
+    .max(100, "Use 100 characters or fewer."),
+  email: z.email("Check the email address.").max(200, "Use 200 characters or fewer."),
   message: z
     .string()
     .trim()
-    .min(10, "Escreva um pouco mais (mínimo de 10 caracteres).")
-    .max(5000, "Use no máximo 5.000 caracteres."),
+    .min(10, "Write a little more (at least 10 characters).")
+    .max(5000, "Use 5,000 characters or fewer."),
 });
 
 const SENT: ContactState = {
   status: "success",
-  message: "Mensagem enviada. Obrigado! Respondo em breve.",
+  message: "Message sent. Thank you! I’ll get back to you soon.",
 };
 
 /** Contact form → email to CONTACT_TO_EMAIL through Resend. Used with useActionState. */
@@ -50,7 +50,7 @@ export async function sendMessage(_previous: ContactState, formData: FormData): 
       const field = issue.path[0] as Field;
       errors[field] ??= issue.message;
     }
-    return { status: "error", message: "Confira os campos destacados.", errors, values };
+    return { status: "error", message: "Check the highlighted fields.", errors, values };
   }
 
   const apiKey = process.env.RESEND_API_KEY;
@@ -59,7 +59,7 @@ export async function sendMessage(_previous: ContactState, formData: FormData): 
     console.error("[contact] RESEND_API_KEY or CONTACT_TO_EMAIL is not set");
     return {
       status: "error",
-      message: "O formulário ainda não está configurado. Por enquanto, escreva direto para o e-mail acima.",
+      message: "The form isn’t set up yet. For now, please email me at the address above.",
       values,
     };
   }
@@ -69,7 +69,7 @@ export async function sendMessage(_previous: ContactState, formData: FormData): 
     from: process.env.CONTACT_FROM_EMAIL || "Portfolio <onboarding@resend.dev>",
     to,
     replyTo: email,
-    subject: `Portfolio: mensagem de ${name}`,
+    subject: `Portfolio: message from ${name}`,
     text: `${message}\n\n— ${name} <${email}>`,
   });
 
@@ -77,7 +77,7 @@ export async function sendMessage(_previous: ContactState, formData: FormData): 
     console.error("[contact] Resend error:", error);
     return {
       status: "error",
-      message: "Não consegui enviar agora. Tente de novo em instantes ou escreva direto para o e-mail acima.",
+      message: "Your message couldn’t be sent. Try again in a moment, or email me at the address above.",
       values,
     };
   }

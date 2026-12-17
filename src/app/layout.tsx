@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { CSSProperties } from "react";
-import { Bodoni_Moda, Jost, Newsreader } from "next/font/google";
+import { Jost, Newsreader } from "next/font/google";
+import localFont from "next/font/local";
 import { site } from "@/content/site";
 import "./globals.css";
 
@@ -11,21 +12,40 @@ import "./globals.css";
  * puts its fallback in the --font-* variables; fontVariables below fixes it.
  */
 
-/** Section titles, project names, post titles. Variable font with optical sizing. */
-const bodoni = Bodoni_Moda({
+/**
+ * Titles: sections, projects, jobs, posts, the menu (weights 300 and 400).
+ * The whole variable font (weights 200–800): next/font only includes the optical size
+ * axis (opsz) with the full weight range, and opsz is what gives the large sizes their
+ * fine display cut. Not preloaded: it is first needed below the hero, so it doesn't
+ * compete with the hero photo; the matched fallbacks in globals.css hold the layout
+ * until it arrives.
+ */
+const newsreaderDisplay = Newsreader({
   subsets: ["latin"],
   axes: ["opsz"],
-  variable: "--font-bodoni",
+  variable: "--font-newsreader-display",
   display: "swap",
+  preload: false,
   adjustFontFallback: false,
 });
 
-/** Only the name in the hero (light 300). */
-const newsreader = Newsreader({
-  subsets: ["latin"],
-  axes: ["opsz"],
+/**
+ * Only the name in the hero (light 300). A 4 KB cut of Newsreader with just the letters
+ * of the name, weight 300 and the opsz axis (scripts/subset-hero-font.py; run it again
+ * if the name in site.ts changes). Small enough to arrive with the CSS, so the name is
+ * painted in its own font from the first frame instead of swapping later. "block":
+ * the name starts invisible anyway (hero entrance), and the matched fallback in
+ * globals.css takes over if the file ever takes longer than ~3s.
+ * next/font/local names the family after this variable ("newsreaderHero"). Keep it
+ * different from "newsreader": family names ignore case, so it would merge with the
+ * title font above and the name could be drawn with the big file instead.
+ */
+const newsreaderHero = localFont({
+  src: "../assets/fonts/newsreader-hero.woff2",
+  weight: "300",
+  style: "normal",
   variable: "--font-newsreader",
-  display: "swap",
+  display: "block",
   adjustFontFallback: false,
 });
 
@@ -47,8 +67,8 @@ function primaryFamily(font: { style: { fontFamily: string } }) {
  * alone, so the stacks in globals.css go straight to the matched fallbacks.
  */
 const fontVariables = {
-  "--font-bodoni": primaryFamily(bodoni),
-  "--font-newsreader": primaryFamily(newsreader),
+  "--font-newsreader-display": primaryFamily(newsreaderDisplay),
+  "--font-newsreader": primaryFamily(newsreaderHero),
   "--font-jost": primaryFamily(jost),
 } as CSSProperties;
 
@@ -58,21 +78,26 @@ export const metadata: Metadata = {
   openGraph: {
     title: `${site.name} — ${site.role}`,
     description: site.description,
-    locale: "pt_BR",
+    locale: "en_US",
     type: "website",
   },
 };
 
+/**
+ * The page is white (light form controls and scrollbar); the browser bar stays black
+ * because the site opens on the black, full-screen hero. The menu sets its own
+ * dark scheme.
+ */
 export const viewport: Viewport = {
   themeColor: "#000000",
-  colorScheme: "dark",
+  colorScheme: "light",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="pt-BR"
-      className={`${bodoni.variable} ${newsreader.variable} ${jost.variable} antialiased`}
+      lang="en"
+      className={`${newsreaderDisplay.variable} ${newsreaderHero.variable} ${jost.variable} antialiased`}
       style={fontVariables}
     >
       <body>{children}</body>
