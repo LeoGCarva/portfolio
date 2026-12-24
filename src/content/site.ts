@@ -7,19 +7,15 @@ export const site = {
   firstName: "Leonardo",
   lastName: "Carvalho",
   role: "Frontend developer",
-  /** Used in the footer: "Leonardo Carvalho, frontend developer". */
-  roleLong: "frontend developer",
   description:
     "Portfolio of Leonardo Carvalho, frontend developer: projects, experience, resume and contact.",
-  intro:
-    "4 years of experience creating fast and accessible interfaces",
+  /** Under the name in the hero. */
+  lead: "Frontend developer, available for remote work. 4 years of experience creating fast and accessible interfaces.",
 
   email: "[your@email.com]",
   linkedin: "[https://www.linkedin.com/in/your-username]",
   github: "https://github.com/LeoGCarva",
 
-  /** Hero line under the intro, next to a glowing dot. */
-  availability: "Available for remote work",
   /** Contact intro: "I reply within [two business days]." */
   replyTime: "[two business days]",
 

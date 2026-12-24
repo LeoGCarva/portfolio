@@ -1,57 +1,70 @@
 import type { ReactNode } from "react";
 import { isPlaceholder } from "@/content/site";
+import { textLinkClass } from "./buttons";
 import { ArrowUpRightIcon } from "./icons";
 
-/** Underlined text link ("See all on GitHub", "Download full resume (PDF)"…). */
-export const textLinkClass =
-  "text-base font-medium tracking-[0.02em] underline decoration-1 underline-offset-[7px]";
-
-/** Solid black button ("Send message"). Shrinks a little while pressed. */
-export const primaryButtonClass =
-  "inline-flex h-[52px] cursor-pointer items-center bg-black px-7 text-[15px] font-medium tracking-[0.04em] text-white no-underline transition-[background-color,scale] duration-150 ease-out-quint hover:bg-soft hover:text-white active:scale-[0.97] disabled:cursor-wait disabled:opacity-60";
-
-type SectionProps = {
-  id: string;
-  title: string;
-  /** Right side of the header: intro text and a link (see SectionAside). */
-  aside?: ReactNode;
-  /** Off-white band (#F9F9F7) behind the section: About and Blog, as in 9.2. */
-  band?: boolean;
-  children: ReactNode;
+/**
+ * Background of a section. The top bar reads it from data-tone and takes the color of
+ * whatever is under it (SiteHeader); "night" also turns the focus ring white (globals.css).
+ */
+const tones = {
+  white: "bg-white",
+  band: "bg-band",
+  night: "bg-black text-white scheme-dark",
 };
 
 /**
- * A page section: anchor + Newsreader title (+ optional aside) + content.
- * scroll-mt-[72px], as in 9.2: a link lands the section 72px down, under the 96px top
- * bar, which stays on screen after a link (SiteHeader), so the title clears it.
+ * A page section: anchor, background and the 1472px column (`className` lays out what is
+ * in it). Links land its top at the top of the window: the padding clears the top bar.
+ * It is named by its SectionTitle.
  */
-export function Section({ id, title, aside, band = false, children }: SectionProps) {
+export function Section({
+  id,
+  tone = "white",
+  className,
+  children,
+}: {
+  id: string;
+  tone?: keyof typeof tones;
+  className: string;
+  children: ReactNode;
+}) {
   return (
-    <section
-      id={id}
-      aria-labelledby={`t-${id}`}
-      className={`gutter-section section-py section-gap flex scroll-mt-[72px] flex-col ${band ? "bg-band" : ""}`}
-    >
-      <div className="flex flex-wrap items-end justify-between gap-x-16 gap-y-5">
-        <h2 id={`t-${id}`} data-reveal="title" className="type-section">
-          {title}
-        </h2>
-        {aside}
-      </div>
-      {children}
+    <section id={id} data-tone={tone} aria-labelledby={`t-${id}`} className={`section-py relative ${tones[tone]}`}>
+      <div className={`wrap ${className}`}>{children}</div>
     </section>
   );
 }
 
-/** Short intro next to a section title, with an optional link below it. */
-export function SectionAside({ text, children }: { text: string; children?: ReactNode }) {
+/** Two columns that stack on narrow screens: About and Experience, with the title on the left. */
+export const splitClass = "flex flex-wrap items-start gap-x-[clamp(40px,6vw,116px)] gap-y-12";
+export const splitSideClass = "min-w-0 flex-[4_1_300px]";
+export const splitMainClass = "min-w-0 flex-[7_1_480px]";
+
+export function SectionTitle({
+  id,
+  className = "type-section",
+  children,
+}: {
+  id: string;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
-    <div data-reveal className="flex flex-col items-start gap-[18px]">
-      {/* 26.4em = 44ch in Jost. Max-widths are in em, not ch: ch is the width of "0" in the
-          font in use, so it changes when the web font replaces its fallback (CONTEXT.md §4). */}
-      <p className="max-w-[26.4em] leading-[1.65] text-muted">{text}</p>
+    <h2 id={`t-${id}`} data-reveal="title" className={className}>
       {children}
-    </div>
+    </h2>
+  );
+}
+
+/** Short text under a section title. */
+export function SectionIntro({ className = "max-w-[25.76em]", children }: { className?: string; children: ReactNode }) {
+  return (
+    // 25.76em = 46ch in Hanken Grotesk ("0" is 0.56em). Max-widths are in em, not ch: ch is
+    // the width of "0" in the font in use, so it changes when the web font arrives (CONTEXT.md §4).
+    <p data-reveal className={`text-[clamp(18px,1.05vw,20px)] leading-[1.6] text-balance ${className}`}>
+      {children}
+    </p>
   );
 }
 
@@ -84,25 +97,5 @@ export function ExternalLink({
       <ArrowUpRightIcon />
       {!placeholder && !label && <span className="sr-only"> (opens in a new tab)</span>}
     </a>
-  );
-}
-
-/**
- * Empty image slot from the design ("[Your photo]"), shown until a real image is set.
- * `onBand`: white instead of gray, on the off-white About band.
- */
-export function ImageSlot({
-  label,
-  onBand = false,
-  className = "",
-  ...props
-}: { label: string; onBand?: boolean } & React.HTMLAttributes<HTMLSpanElement>) {
-  return (
-    <span
-      {...props}
-      className={`flex w-full items-center justify-center rounded-[2px] border border-line text-sm text-muted ${onBand ? "bg-white" : "bg-surface"} ${className}`}
-    >
-      {label}
-    </span>
   );
 }

@@ -1,58 +1,55 @@
 import Image from "next/image";
 import { about } from "@/content/about";
-import { ImageSlot, Section } from "../Section";
+import { Section, SectionTitle, splitClass, splitMainClass, splitSideClass } from "../Section";
+
+const photoClass = "w-full max-w-[400px] aspect-4/5 rounded-[14px] bg-slot";
 
 export function About() {
   return (
-    <Section id="about" title="About" band>
-      <div className="flex flex-wrap items-start gap-x-[clamp(48px,6vw,120px)] gap-y-12">
-        <figure className="m-0 flex min-w-[240px] flex-[0_1_400px] flex-col gap-3.5">
-          {about.photo ? (
-            <span data-reveal="image" className="relative block aspect-4/5 overflow-hidden rounded-[2px] border border-line bg-white">
-              <Image
-                src={about.photo}
-                alt={about.photoAlt}
-                fill
-                sizes="(max-width: 768px) 100vw, 400px"
-                placeholder="blur"
-                className="object-cover"
-              />
-            </span>
-          ) : (
-            <ImageSlot label="[Your photo]" onBand className="aspect-4/5" data-reveal="image" />
-          )}
-          <figcaption data-reveal className="text-sm text-muted">{about.photoCaption}</figcaption>
-        </figure>
-
-        <div className="flex min-w-0 flex-[1_1_480px] flex-col gap-7">
-          {/* 13.77em = 24ch in light Newsreader ("0" is 0.5736em wide). */}
-          <p data-reveal className="max-w-[13.77em] font-display text-[clamp(32px,3vw,56px)] leading-[1.15] font-light tracking-[-0.02em]">
-            {about.lead}
-          </p>
-          <div data-reveal className="flex flex-wrap gap-x-12 gap-y-5">
-            {about.paragraphs.map((text) => (
-              <p key={text} className="max-w-[27.6em] flex-[1_1_300px] leading-[1.7] text-muted">
-                {text}
-              </p>
-            ))}
+    <Section id="about" tone="band" className={splitClass}>
+      <div className={`flex flex-col gap-[clamp(28px,2.4vw,44px)] ${splitSideClass}`}>
+        <SectionTitle id="about">About</SectionTitle>
+        {about.photo ? (
+          <div data-reveal="image" className={`relative overflow-hidden ${photoClass}`}>
+            <Image
+              src={about.photo}
+              alt={about.photoAlt}
+              fill
+              sizes="(max-width: 440px) 100vw, 400px"
+              placeholder="blur"
+              className="object-cover"
+            />
           </div>
-        </div>
+        ) : (
+          <div data-reveal="image" className={`flex items-center justify-center text-base ${photoClass}`}>
+            [Your photo]
+          </div>
+        )}
       </div>
 
-      <div data-reveal className="flex flex-col gap-7 border-t border-line pt-[clamp(40px,3vw,56px)]">
-        <h3 className="font-display text-[clamp(28px,2.2vw,40px)] leading-[1.1] tracking-[-0.015em]">Stack</h3>
-        <div className="flex flex-wrap gap-x-[clamp(40px,4vw,80px)] gap-y-8">
-          {about.stack.map(({ group, items }) => (
-            <div key={group} className="flex flex-[1_1_220px] flex-col gap-3.5">
-              <h4 className="text-sm font-medium text-muted">{group}</h4>
-              <ul className="m-0 flex list-none flex-col gap-2 p-0 text-lg">
-                {items.map((item, index) => (
-                  <li key={index}>{item}</li>
-                ))}
-              </ul>
-            </div>
+      <div className={`flex flex-col gap-8 ${splitMainClass}`}>
+        {/* 18.1em = 26ch in Prata ("0" is 0.696em). */}
+        <p
+          data-reveal
+          className="max-w-[18.1em] font-display text-[clamp(28px,2.3vw,42px)] leading-[1.22] tracking-[-0.012em] text-pretty"
+        >
+          {about.lead}
+        </p>
+        <div data-reveal className="flex flex-col gap-[18px]">
+          {about.paragraphs.map((text) => (
+            <p key={text} className="max-w-[34.72em] leading-[1.65]">
+              {text}
+            </p>
           ))}
         </div>
+        <dl data-reveal aria-label="Stack" className="mt-2 border-b border-line">
+          {about.stack.map(({ group, items }) => (
+            <div key={group} className="flex flex-wrap gap-x-8 gap-y-1 border-t border-line py-[18px] leading-[1.5]">
+              <dt className="flex-[0_0_190px] text-base leading-[1.5]">{group}</dt>
+              <dd className="flex-[1_1_260px]">{items.join(", ")}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </Section>
   );
