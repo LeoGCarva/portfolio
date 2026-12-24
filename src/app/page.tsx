@@ -15,7 +15,9 @@ export default function Home() {
     <div id="top" className="flex min-h-screen flex-col">
       <SiteHeader hasCv={hasCv} />
       <Hero />
-      <main>
+      {/* 6px over the end of the hero: at fractional zoom levels no line shows between the two.
+          The hero ends 8px below the screen (--below in hero.css), so this never shows on load. */}
+      <main className="relative -mt-1.5 bg-white pt-1.5">
         <Projects />
         <About />
         <Experience />

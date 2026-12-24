@@ -1,73 +1,77 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { emailHref, sections, site } from "@/content/site";
+import { useEffect, useRef, useState } from "react";
+import { sections, site } from "@/content/site";
+import { buttonClass, buttonLooks } from "./buttons";
 import { CvLink } from "./CvLink";
-import { CloseIcon, MenuIcon } from "./icons";
+import { CloseIcon, DownloadIcon, MenuIcon } from "./icons";
 
-const nameClass = "text-[17px] font-medium tracking-[0.02em] whitespace-nowrap";
-
-/** Height of the top bar (h-24). */
-const BAR_HEIGHT = 96;
+/** Height of the top bar (min-h-[76px]). */
+const BAR_HEIGHT = 76;
 /** Scroll distance, in px, that hides the bar (going down) or brings it back (going up). */
 const SCROLL_SLACK = 6;
-/** After an in-page link, the bar stays on screen until the jump ends (or this long). */
-const PIN_MS = 1500;
+/** Share of the hero scrolled past at which the bar, still over it, turns white. */
+const SOLID_AT = 0.24;
+/** A section is the current one while it covers this line, in px from the top of the window. */
+const CURRENT_LINE = 240;
 
 /**
- * The top bar's three looks, as in 9.2. Over the hero it is see-through, in white;
- * once the hero has scrolled past it, it turns white (94%, blurred) with black text.
+ * The top bar's looks. Over the hero it is see-through, in white; then white; and past the
+ * hero it takes the tone of the section under it (data-tone, see Section.tsx).
  * Before hydration ("blend") it doesn't know where it is yet, so it uses
  * mix-blend-mode: difference: white over the black hero, black over the white page.
  */
 const barLooks = {
-  blend: { bar: "border-transparent text-white mix-blend-difference", pill: "border-white/50", dot: "bg-white/16" },
-  clear: { bar: "border-transparent bg-white/0 text-white", pill: "border-white/50", dot: "bg-white/16" },
-  solid: { bar: "border-line bg-white/94 text-black backdrop-blur-md", pill: "border-black/25", dot: "bg-black/6" },
+  blend: "border-transparent text-white mix-blend-difference",
+  clear: "border-transparent bg-white/0 text-white",
+  solid: "border-transparent bg-white text-black",
+  white: "border-black/14 bg-white text-black",
+  band: "border-black/14 bg-band text-black",
+  night: "border-white/26 bg-black text-white",
 };
-type BarLook = keyof typeof barLooks;
 
-/**
- * Where the top bar is: its look, and whether it has slid away.
- * As in 9.2, past the hero it hides while the page scrolls down and comes back as soon
- * as it scrolls up, or when focus enters it. Not in the design: it stays on screen
- * through a jump to a section (an in-page link, a page opened at /#contact, back and
- * forward), since sections have a 72px scroll margin meant to sit under it.
- */
+type Bar = {
+  look: keyof typeof barLooks;
+  /** The hero has scrolled past: the bar shows the name and the CV button. */
+  past: boolean;
+  /** Slid away: past the hero, while the page scrolls down. */
+  hidden: boolean;
+  /** Section under the middle of the window's top, underlined in the bar. */
+  current: string;
+};
+
 function useBar() {
-  const [look, setLook] = useState<BarLook>("blend");
-  const [hidden, setHidden] = useState(false);
+  const [bar, setBar] = useState<Bar>({ look: "blend", past: false, hidden: false, current: "" });
   const [settled, setSettled] = useState(false);
-  const hiddenRef = useRef(false);
 
   useEffect(() => {
     const hero = document.querySelector("[data-hero]");
     if (!hero) return;
+    const toned = Array.from(document.querySelectorAll<HTMLElement>("[data-tone]"));
     let lastY: number | undefined;
-    let pinnedUntil = 0;
-    const pinNow = () => {
-      pinnedUntil = performance.now() + PIN_MS;
-    };
-    // Opened at /#section: the browser's own jump to it counts as one.
-    if (location.hash) pinNow();
 
     const update = () => {
       const y = window.scrollY;
       const delta = y - (lastY ?? y);
-      const past = hero.getBoundingClientRect().bottom <= BAR_HEIGHT;
-      const pinned = performance.now() < pinnedUntil;
-      if (!past || pinned) hiddenRef.current = false;
-      else if (delta > SCROLL_SLACK) hiddenRef.current = true;
-      else if (delta < -SCROLL_SLACK) hiddenRef.current = false;
-      if (lastY === undefined || !past || pinned || Math.abs(delta) > SCROLL_SLACK) lastY = y;
-      setLook(past ? "solid" : "clear");
-      setHidden(hiddenRef.current);
-    };
-    const pin = (event: MouseEvent) => {
-      if (event.target instanceof Element && event.target.closest('a[href^="#"]')) pinNow();
-    };
-    const unpin = () => {
-      pinnedUntil = 0;
+      const { bottom, height } = hero.getBoundingClientRect();
+      const past = bottom <= BAR_HEIGHT;
+      if (lastY === undefined || !past || Math.abs(delta) > SCROLL_SLACK) lastY = y;
+
+      const under = (line: number) =>
+        toned.find((element) => {
+          const box = element.getBoundingClientRect();
+          return box.top <= line && box.bottom > line;
+        });
+      const tone = under(BAR_HEIGHT / 2)?.dataset.tone as "white" | "band" | "night" | undefined;
+      const look = past ? (tone ?? "white") : y > (height - BAR_HEIGHT) * SOLID_AT ? "solid" : "clear";
+      const current = y > 0 ? (under(CURRENT_LINE)?.id ?? "") : "";
+
+      setBar((bar) => {
+        const hidden = past && (delta > SCROLL_SLACK || (bar.hidden && delta >= -SCROLL_SLACK));
+        return bar.look === look && bar.past === past && bar.hidden === hidden && bar.current === current
+          ? bar
+          : { look, past, hidden, current };
+      });
     };
 
     // First look without transitions; they switch on a frame later (see bar-motion).
@@ -77,64 +81,26 @@ function useBar() {
     });
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
-    window.addEventListener("scrollend", unpin);
-    window.addEventListener("hashchange", pinNow);
-    document.addEventListener("click", pin, true);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
-      window.removeEventListener("scrollend", unpin);
-      window.removeEventListener("hashchange", pinNow);
-      document.removeEventListener("click", pin, true);
     };
   }, []);
 
-  function show() {
-    hiddenRef.current = false;
-    setHidden(false);
-  }
-
-  return { look, hidden, settled, show };
+  return { ...bar, settled, show: () => setBar((bar) => (bar.hidden ? { ...bar, hidden: false } : bar)) };
 }
 
-function Pill({
-  label,
-  icon,
-  pillClass,
-  dotClass,
-  className = "",
-  ...props
-}: {
-  label: string;
-  icon: ReactNode;
-  pillClass: string;
-  dotClass: string;
-} & React.ButtonHTMLAttributes<HTMLButtonElement>) {
-  return (
-    <button
-      type="button"
-      className={`inline-flex h-12 cursor-pointer items-center gap-3 rounded-full border bg-transparent pr-2.5 pl-5 text-base font-medium active:scale-[0.97] max-[360px]:pl-2.5 ${pillClass} ${className}`}
-      {...props}
-    >
-      {/* On the narrowest phones only the icon shows; the button keeps its aria-label. */}
-      <span className="max-[360px]:sr-only">{label}</span>
-      <span aria-hidden="true" className={`inline-flex size-[30px] items-center justify-center rounded-full ${dotClass}`}>
-        {icon}
-      </span>
-    </button>
-  );
-}
-
-/** Press feedback, plus the bar's 250ms color change once it has settled. */
-const pressMotion = "transition-[scale] duration-150 ease-out-quint";
-const barPillMotion = "[transition:scale_150ms_var(--ease-out-quint),border-color_250ms_ease]";
-const barDotMotion = "transition-[background-color] duration-[250ms] ease-[ease]";
+const brandClass =
+  "font-display text-[23px] leading-none tracking-[-0.01em] whitespace-nowrap max-[379px]:text-[20px] max-[349px]:text-[17.9px]";
+const rowClass = "wrap flex items-center justify-between gap-6 max-[379px]:gap-4 max-[349px]:gap-3";
+const pillClass =
+  "inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-full border border-current px-[18px] text-base leading-none font-medium transition-[scale] duration-[160ms] ease-out-quint focus-visible:rounded-full active:scale-[0.97] max-[349px]:px-3.5";
 
 /**
- * Sticky top bar and the full-screen menu.
- * From 1000px wide the bar shows the section links and a "Download resume" button;
- * below that, a Menu button opens the menu.
+ * Top bar and full-screen menu.
+ * From 1024px wide the bar shows the section links and, past the hero, a "Download resume"
+ * button; below that, a Menu button opens the menu.
  * The menu is a native <dialog> opened with showModal(): the browser traps focus,
  * makes the page behind it inert, closes it on Esc and returns focus to the Menu button.
  * `hasCv` comes from the server (lib/cv.ts): this is a client component.
@@ -143,7 +109,6 @@ export function SiteHeader({ hasCv }: { hasCv: boolean }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const bar = useBar();
-  const looks = barLooks[bar.look];
 
   function openMenu() {
     dialogRef.current?.showModal();
@@ -166,83 +131,99 @@ export function SiteHeader({ hasCv }: { hasCv: boolean }) {
 
   return (
     <>
-      {/* Fixed, not sticky (9.2): the browser scrolls a focused element into view, and
-          for a hidden sticky bar that meant jumping back to the top of the page. A fixed
-          one is never scrolled to; focus coming in just brings it back (onFocus).
-          Name, links and CV button take the bar's color (text-inherit, border-current),
-          so they follow its 250ms change. */}
-      <nav
-        aria-label="Main"
-        data-enter="bar"
-        onFocus={bar.show}
-        className={`gutter-x fixed inset-x-0 top-0 z-20 grid h-24 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-6 border-b ${looks.bar} ${bar.hidden && !open ? "-translate-y-full" : ""} ${bar.settled ? "bar-motion" : ""}`}
+      <a
+        href="#projects"
+        className={`fixed top-3 left-4 z-60 -translate-y-20 focus:translate-y-0 focus-visible:shadow-[0_0_0_6px_#000] focus-visible:outline-offset-2 focus-visible:[--focus:#fff] ${buttonClass} ${buttonLooks.black}`}
       >
-        <a href="#top" className={`${nameClass} justify-self-start text-inherit no-underline`}>
-          {site.name}
-        </a>
+        Skip to content
+      </a>
 
-        <ul className="col-start-2 m-0 hidden list-none items-center gap-[clamp(20px,2.4vw,40px)] justify-self-center p-0 text-[15px] font-medium min-[1000px]:flex">
-          {sections.map((section) => (
-            <li key={section.id}>
-              <a
-                href={`#${section.id}`}
-                className="text-inherit no-underline decoration-1 underline-offset-[6px] hover:underline"
-              >
-                {section.label}
-              </a>
-            </li>
-          ))}
-        </ul>
+      {/* Fixed, not sticky (11.1c): the browser scrolls a focused element into view, and
+          for a hidden sticky bar that meant jumping back to the top of the page. A fixed
+          one is never scrolled to; focus coming in just brings it back (onFocus). */}
+      <header
+        onFocus={bar.show}
+        className={`fixed inset-x-0 top-0 z-30 border-b [--focus:currentColor] ${barLooks[bar.look]} ${bar.hidden && !open ? "-translate-y-[101%]" : ""} ${bar.settled ? "bar-motion" : ""}`}
+      >
+        <div className={`min-h-[75px] ${rowClass}`}>
+          {/* "Portfolio" over the hero, which already shows the name; then the name. */}
+          <a href="#top" aria-label={`${site.name}, back to top`} className={`inline-grid min-h-11 items-center ${brandClass}`}>
+            <span
+              aria-hidden="true"
+              className={`col-start-1 row-start-1 transition-opacity duration-[220ms] ${bar.past ? "opacity-0" : ""}`}
+            >
+              Portfolio
+            </span>
+            <span
+              aria-hidden="true"
+              className={`col-start-1 row-start-1 transition-opacity duration-[220ms] ${bar.past ? "" : "opacity-0"}`}
+            >
+              {site.name}
+            </span>
+          </a>
 
-        <div className="col-start-3 flex items-center gap-3 justify-self-end">
-          <CvLink
-            available={hasCv}
-            className="hidden h-[42px] items-center border border-current px-[18px] text-sm font-medium tracking-[0.04em] whitespace-nowrap text-inherit no-underline transition-[scale] duration-150 ease-out-quint active:scale-[0.97] min-[1000px]:inline-flex"
-          >
-            Download resume
-          </CvLink>
-          <Pill
-            label="Menu"
-            pillClass={`${looks.pill} ${bar.settled ? barPillMotion : pressMotion}`}
-            dotClass={`${looks.dot} ${bar.settled ? barDotMotion : ""}`}
-            icon={<MenuIcon />}
-            aria-label="Open menu"
+          {/* The CV button keeps its place (a fixed 186px + 14px gap) while it is hidden, and the
+              links slide over it to the right edge: a transform, so nothing shifts the layout. */}
+          <nav aria-label="Main" className="flex items-center gap-3.5 text-base font-medium max-lg:hidden">
+            <ul
+              className={`flex items-center gap-1 ${bar.settled ? "transition-[translate] duration-[320ms] ease-out-quint" : ""} ${bar.past ? "" : "translate-x-[214px]"}`}
+            >
+              {sections.map((section) => (
+                <li key={section.id}>
+                  <a
+                    href={`#${section.id}`}
+                    aria-current={bar.current === section.id ? "location" : undefined}
+                    className="bar-link"
+                  >
+                    {section.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <div className={`transition-[opacity,visibility] duration-[220ms] ${bar.past ? "" : "invisible opacity-0"}`}>
+              <CvLink available={hasCv} className={`w-[186px] justify-center whitespace-nowrap ${pillClass}`}>
+                Download resume <DownloadIcon />
+              </CvLink>
+            </div>
+          </nav>
+
+          <button
+            type="button"
             aria-haspopup="dialog"
             aria-expanded={open}
             aria-controls="site-menu"
             onClick={openMenu}
-            className="min-[1000px]:hidden"
-          />
+            className={`lg:hidden ${pillClass}`}
+          >
+            Menu
+            <MenuIcon />
+          </button>
         </div>
-      </nav>
+      </header>
 
       <dialog
         id="site-menu"
         ref={dialogRef}
         aria-label="Menu"
         onClose={() => setOpen(false)}
-        className="m-0 h-dvh max-h-none w-full max-w-none bg-black p-0 text-ivory scheme-dark backdrop:bg-black open:flex open:flex-col"
+        className="m-0 h-dvh max-h-none w-full max-w-none bg-white p-0 text-black transition-opacity duration-[220ms] ease-out-quint backdrop:bg-white open:flex open:flex-col starting:open:opacity-0"
       >
-        <div className="gutter-x flex h-24 shrink-0 items-center justify-between gap-4">
-          <span className={nameClass}>{site.name}</span>
-          <Pill
-            label="Close"
-            icon={<CloseIcon />}
-            aria-label="Close menu"
-            onClick={closeMenu}
-            pillClass={`border-ivory/50 text-ivory ${pressMotion}`}
-            dotClass="bg-ivory/16"
-          />
+        <div className={`min-h-[76px] shrink-0 ${rowClass}`}>
+          <span className={brandClass}>{site.name}</span>
+          <button type="button" onClick={closeMenu} className={pillClass}>
+            Close
+            <CloseIcon />
+          </button>
         </div>
 
-        <nav aria-label="Sections" className="flex grow items-center justify-center">
-          <ul className="m-0 flex list-none flex-col items-center gap-0.5 p-0 text-center">
+        <nav aria-label="Sections" className="wrap flex grow items-center py-6">
+          <ul className="flex flex-col gap-1.5">
             {sections.map((section) => (
               <li key={section.id}>
                 <a
                   href={`#${section.id}`}
                   onClick={(event) => goTo(event, section.id)}
-                  className="font-display text-[clamp(48px,6vw,104px)] leading-[1.12] font-light tracking-[-0.03em] text-dark-dim no-underline hover:text-ivory focus-visible:text-ivory"
+                  className="flex min-h-14 items-center font-display text-[44px] leading-[1.2] tracking-[-0.02em]"
                 >
                   {section.label}
                 </a>
@@ -251,15 +232,9 @@ export function SiteHeader({ hasCv }: { hasCv: boolean }) {
           </ul>
         </nav>
 
-        <div className="mx-[clamp(20px,5vw,96px)] flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-dark-line pt-6 pb-10 text-[15px]">
-          <a href={emailHref()} className="text-ivory">
-            {site.email}
-          </a>
-          <CvLink
-            available={hasCv}
-            className="inline-flex h-11 items-center bg-ivory px-5 text-sm font-medium tracking-[0.04em] text-black no-underline transition-[background-color,scale] duration-150 ease-out-quint hover:bg-white hover:text-black active:scale-[0.97]"
-          >
-            Download resume (PDF)
+        <div className="wrap shrink-0 pb-7">
+          <CvLink available={hasCv} className={`${buttonClass} ${buttonLooks.black}`}>
+            Download resume <DownloadIcon />
           </CvLink>
         </div>
       </dialog>

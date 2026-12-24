@@ -17,11 +17,7 @@ const postSchema = z.object({
 
 export type PostSummary = z.infer<typeof postSchema> & {
   url: string;
-  /** Newest post, published in the last 14 days → "New" badge. */
-  isNew: boolean;
 };
-
-const NEW_FOR_MS = 14 * 24 * 60 * 60 * 1000;
 
 async function fetchPosts() {
   const response = await fetch(`${STUDY_JOURNAL_URL}/api/posts`, {
@@ -39,7 +35,7 @@ async function fetchPosts() {
  * first request can fail), it retries once; if it still fails it returns [] and caches
  * that for only a few minutes, so the section shows its placeholder instead of breaking.
  */
-export async function getLatestPosts(limit = 3): Promise<PostSummary[]> {
+export async function getLatestPosts(limit: number): Promise<PostSummary[]> {
   "use cache";
 
   let posts;
@@ -55,11 +51,8 @@ export async function getLatestPosts(limit = 3): Promise<PostSummary[]> {
   }
 
   cacheLife("hours");
-  const now = Date.now();
-  return posts.slice(0, limit).map((post, index) => ({
+  return posts.slice(0, limit).map((post) => ({
     ...post,
     url: `${STUDY_JOURNAL_URL}/posts/${encodeURIComponent(post.slug)}`,
-    isNew:
-      index === 0 && post.publishedAt !== null && now - Date.parse(post.publishedAt) <= NEW_FOR_MS,
   }));
 }

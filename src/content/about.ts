@@ -3,14 +3,12 @@ import type { StaticImageData } from "next/image";
 export const about: {
   photo: StaticImageData | null;
   photoAlt: string;
-  photoCaption: string;
   lead: string;
   paragraphs: [string, string];
   stack: { group: string; items: string[] }[];
 } = {
   photo: null,
   photoAlt: "Photo of Leonardo Carvalho",
-  photoCaption: "[Photo caption]",
   lead: "Hi, I’m Leonardo Carvalho, a frontend developer who likes turning ideas into things you can click, scroll and feel.",
   paragraphs: [
     "[Your path: how you started, where you are today and the kind of problems you like to solve.]",

@@ -10,14 +10,14 @@ Leonardo Carvalho's personal portfolio as a front-end developer. It is **one lon
 
 | Anchor | Section | What it shows |
 | --- | --- | --- |
-| `#top` | Hero | Name, role, intro sentence, availability, "View projects" and CV buttons, over a full-bleed space photo **picked at random on each visit** from 4 photos, with its credit |
-| `#projects` | Projects | A featured project (big screenshot) and 3 more in a grid, each with tags and "View live" / "Code on GitHub" links |
+| `#top` | Hero | Name, one sentence (role, availability, experience), "View projects" and CV buttons, over a **sunrise on the Moon** (WebGL, with a still image as fallback) |
+| `#projects` | Projects | A carousel, one big card per project: screenshot, category, stack, year and "View live" / "Code on GitHub" links |
 | `#about` | About | Photo, intro sentence, two paragraphs, and the Stack (three groups) |
 | `#experience` | Experience | Jobs, newest first, then education and languages |
-| `#blog` | Blog | The latest posts (up to 3) of the Study Journal (Leonardo's blog, another project) |
-| `#contact` | Contact | Email, LinkedIn, GitHub, the CV and a contact form that sends an email |
+| `#blog` | Blog | The 2 latest posts of the Study Journal (Leonardo's blog, another project) |
+| `#contact` | Contact | Email, LinkedIn, GitHub and a contact form that sends an email |
 
-The CV (`public/resume.pdf`) is offered in five places: the top bar, the hero, Experience, Contact and the menu.
+The CV (`public/resume.pdf`) is offered in four places: the hero, the top bar, Experience and the menu.
 
 ---
 
@@ -47,41 +47,44 @@ portfolio/
 ├─ .env.example        # template for .env.local (see §7)
 ├─ next.config.ts
 ├─ public/
-├─ scripts/
-│  └─ subset-hero-font.py # rebuilds the hero name's font file (run it when the name changes; see §4, Fonts)
 └─ src/
-   ├─ assets/fonts/     # newsreader-hero.woff2: the hero name's font, only the letters of the name (4 KB)
-   ├─ assets/hero/      # the 4 hero photos (imported, so Next knows their size)
+   ├─ assets/moon/      # the hero's still image and shader maps, project backdrops, footer Moon (see §4)
    ├─ app/
    │  ├─ actions.ts     # Server Action sendMessage (contact form → Resend)
    │  ├─ layout.tsx     # fonts (next/font), <html lang="en">, metadata
    │  ├─ page.tsx       # the landing page
+   │  ├─ hero.css       # the hero: placement, light masks, entrance (see §4)
+   │  ├─ projects.css   # the Projects carousel (see §4)
    │  └─ globals.css    # Tailwind v4 tokens and custom utilities (see §4)
    ├─ components/
    │  ├─ CvLink.tsx     # download link to the CV, or a dimmed "(coming soon)" span while the PDF is missing
-   │  ├─ Hero.tsx       # hero; the photo + credit stream in per request and wait for the file to load
+   │  ├─ Hero.tsx       # hero: still image, name and text (black + white copies), "night" inline script
+   │  ├─ HeroScene.tsx  # client: the sunrise canvas and its pause button
+   │  ├─ buttons.ts     # button and link classes
    │  ├─ ScrollReveal.tsx # client: reveals the [data-reveal] blocks as they scroll into view (see §4, Motion)
-   │  ├─ Section.tsx    # Section (anchor + title + aside), SectionAside, ExternalLink (↗), ImageSlot, link/button classes
+   │  ├─ Section.tsx    # Section (anchor + background + column), SectionTitle, SectionIntro, ExternalLink (↗)
    │  ├─ sections/      # one component per page section
    │  │  ├─ About.tsx
    │  │  ├─ Blog.tsx      # async server component: latest Study Journal posts
    │  │  ├─ Contact.tsx   # email, links and the form
    │  │  ├─ ContactForm.tsx # client: useActionState + field errors
    │  │  ├─ Experience.tsx # jobs, then Education and Languages
-   │  │  └─ Projects.tsx  # featured project + grid
-   │  ├─ SiteHeader.tsx # client: fixed top bar (looks, hide on scroll; links from 1000px) + full-screen menu (<dialog>)
+   │  │  └─ Projects.tsx  # client: carousel
+   │  ├─ SiteHeader.tsx # client: fixed top bar (looks, hide on scroll; links from 1024px) + full-screen menu (<dialog>)
    │  ├─ SiteFooter.tsx
-   │  └─ icons.tsx      # line icons (menu, close, down arrow, the ↗ after external links)
+   │  ├─ FooterMoon.tsx # client: the footer's living Moon, "Back to top" and its pause button
+   │  └─ icons.tsx      # line icons
    ├─ content/
-   │  ├─ about.ts       # About: photo, caption, intro sentence, two paragraphs, Stack groups
+   │  ├─ about.ts       # About: photo, intro sentence, two paragraphs, Stack groups
    │  ├─ experience.ts  # jobs, newest first; education; languages
-   │  ├─ projects.ts    # the projects (first = featured): summary, role, tags, image, live and code links
-   │  ├─ heroes.ts      # the 4 hero photos: alt text, credit, position, opacity
-   │  └─ site.ts        # name, role, intro, email, links, availability, reply time, CV path, section list
+   │  ├─ projects.ts    # the projects, in order: name, category, year, tags, image, live and code links
+   │  └─ site.ts        # name, role, hero sentence, email, links, reply time, CV path, section list
    └─ lib/
       ├─ cv.ts          # hasCv: whether public/resume.pdf exists (checked at prerender)
       ├─ format.ts      # long dates in English ("November 30, 2026", Brasília time)
-      ├─ hero.ts        # pickRandomHero(): connection() + Math.random()
+      ├─ moon-scene.ts  # the hero's sunrise: shader, light line, fallbacks (no React)
+      ├─ footer-moon.ts # the footer's Moon: shader, phases, mouse and touch (no React)
+      ├─ webgl.ts       # what both Moons share: canvas setup, drawing, GPU speed test, image loading
       └─ study-journal.ts # getLatestPosts(): cached fetch of the blog API
 ```
 
@@ -90,202 +93,160 @@ portfolio/
 ## 4. Design source
 
 - **Canvas:** "Portfólio Front-end — Direções de estilo" on Claude Design (artifact `30a8bc11-95dd-4681-bfaa-f583f4fc5b43`, https://claude.ai/artifact/71W3u7nirKzjUYhxdrDpLi).
-- **Layout followed:** artboard **"9.2 · Landing otimizada para recrutadores"** (`project/Landing-4.dc.html`), since 2026-12-10. A white page in black text; the hero and the menu are black. Until then the site followed 9.1 (`project/Landing-3.dc.html`).
-- **Hero photos:** taken from the home artboards **1.1–1.4** instead of 9.2's own photo (SMACS 0723).
+- **Layout followed:** artboard **"11.1c · Lua com o design da 9.3"** (`project/Landing-16.dc.html`), since 2026-12-24. A sunrise on the Moon in the hero, then white and light gray sections, ending in a black Contact and footer. Before it: 9.2 (`Landing-4`, from 2026-12-10) and 9.1 (`Landing-3`).
+- **Copy:** the artboard is in Portuguese; the site keeps its own English copy.
+- **Images** (`src/assets/moon/`): copied byte-for-byte from the design's assets (same SHA-256). The Moon's color and relief come from NASA's LRO probe and the USGS; the footer has the credit.
 
-| Hero | Artboard | Photo | Opacity / position |
-| --- | --- | --- | --- |
-| `jatos` | 1.1 · Jatos (Hubble) | Galaxy Hercules A | 1 · 50% 50% |
-| `campo-profundo` | 1.2 · Campo profundo (Webb) | Field around quasar J0100+2802 | 0.85 · 50% 50% |
-| `netuno` | 1.3 · Netuno (Webb) | Neptune and its rings | 1 · 50% 30% |
-| `ultra-deep-field` | 1.4 · Ultra Deep Field (Hubble) | Hubble Ultra Deep Field | 0.8 · 50% 50% |
+| File | Used for |
+| --- | --- |
+| `hero-still.webp` | The hero's still image: the last frame of the sunrise |
+| `hero-relief.webp`, `hero-color.webp` | The shader's maps (slope and horizon height; albedo). Data, not pictures: never run them through the image optimizer |
+| `project-1.webp` … `project-4.webp` | The Moon behind each project's screenshot, in turn |
+| `footer-still.webp` | The footer's Moon: its first frame, for when it can't run |
+| `footer-map.webp` | Map of the whole Moon for the footer's shader (brightness, slope east, slope north, stacked). Data, like the hero's maps |
 
-Photos: copied byte-for-byte from the design's assets (same SHA-256). They are NASA/ESA/CSA/STScI images; the credit line from each artboard is shown with the photo.
-
-**Not used:** the multi-page "Jatos" artboards (2–8), the light ("claro") variants, the project layouts 3.1–3.7, Landing 9 and 9.1.
-
-### Fonts (`src/app/layout.tsx`, self-hosted: Newsreader and Jost through `next/font/google`, the hero name's font through `next/font/local`)
+### Fonts (`src/app/layout.tsx`, self-hosted through `next/font/google`)
 
 | Role | Font | Tailwind class | Notes |
 | --- | --- | --- | --- |
-| Titles: sections (300), featured project, lead, email, menu (300); jobs, projects, posts, Stack (400) | Newsreader | `font-display` | The whole variable font (weights 200–800 + `opsz`), `display: swap`, **not preloaded** |
-| Hero name only | Newsreader, cut down (`src/assets/fonts/newsreader-hero.woff2`) | `font-hero` | Light 300, `opsz` axis; only the letters of the name; `display: block` |
-| Interface and body text | Jost | `font-sans` (default) | Body size 17px |
-
-**Hero name font.** The full Newsreader file is 129 KB (weights 200–800 plus `opsz`). On a phone on slow 4G it finished at ~2.4s, so the name painted at ~0.9s in a fallback (a regular-weight serif) and then visibly changed to the light Newsreader, after the page looked done. `scripts/subset-hero-font.py` (fonttools) keeps only weight 300 (axis pinned), the `opsz` axis (so `font-optical-sizing: auto` still picks the display cut), the glyphs of `firstName` + `lastName` from `site.ts` with their kerning, and the OFL copyright/license fields: **4 KB**, preloaded, done before the CSS on that same phone (0.53s). The name is painted in its own font from the first frame. `display: block` is safe because the name starts invisible (hero entrance); if the file took more than ~3s, the matched fallback in `globals.css` would take over.
-
-- **If the name in `site.ts` changes, run the script again** (`pip install fonttools brotli`, then `python3 scripts/subset-hero-font.py`): letters missing from the file would show in the fallback font.
-- Source: the variable `Newsreader[opsz,wght].ttf` from the google/fonts repository (SIL Open Font License 1.1, no reserved font name), downloaded by the script.
-
-**Title font.** 9.2 sets every title in Newsreader (300 and 400). `next/font/google` only includes the `opsz` axis with the whole weight range (`weight: "variable"`; a range like `"300 400"` drops the axis), and `opsz` is what gives the large sizes their fine display cut, so the titles load the whole variable font (~129 KB, Latin subset). It is not preloaded: the first title is below the hero, so it doesn't compete with the hero photo, and the matched fallbacks below hold the layout until it arrives.
-
-- **Two families, on purpose.** `next/font/local` names its family after the JavaScript variable. Family names ignore case, so a local font in a variable called `newsreader` would merge with Google's `Newsreader` and the hero name could be drawn with the big file. The variable is `newsreaderHero` (family `newsreaderHero`); keep it different.
+| Hero name, all titles, lead, email, menu, brand | Prata 400 (its only weight) | `font-display` | 19 KB, preloaded |
+| Interface and body text | Hanken Grotesk (400, 500, 600; variable) | `font-sans` (default) | 35 KB, preloaded. Body 18px, line height 1.6 |
 
 #### Fallback fonts (`globals.css`): no layout shift when the fonts arrive
 
-The fonts load with `display: swap`, so text first shows in a local font and then swaps. So that the swap moves nothing, each web font has **metric-matched fallbacks**: `@font-face` rules over a local font, with `size-adjust` (the web font's width over the local font's, measured on the site's own text) and the web font's ascent and descent (`ascent-override` / `descent-override`, divided by `size-adjust`). The stacks in `@theme inline` try them in order; a face whose local font isn't installed is skipped.
+The fonts load with `display: swap`, so text can first show in a local font and then swap. So that the swap moves nothing, each web font has **metric-matched fallbacks**: `@font-face` rules over a local font, with `size-adjust` (the web font's width over the local font's, measured on the site's own text) and the web font's ascent and descent (`ascent-override` / `descent-override`, divided by `size-adjust`). The stacks in `@theme inline` try them in order; a face whose local font isn't installed is skipped.
 
 | Web font | Windows, macOS, iOS | Android, ChromeOS | Linux |
 | --- | --- | --- | --- |
-| Jost (400, plus a face for 500, which is wider) | Arial | Roboto | DejaVu Sans |
-| Newsreader, hero name (300, measured on "Leonardo Carvalho") | Times New Roman | Noto Serif | DejaVu Serif |
-| Newsreader, titles (a face for 300 and one for 400, each measured on its titles at their size on a 1440px window) | Times New Roman | Noto Serif | DejaVu Serif |
+| Hanken Grotesk (400, plus a face for 500 and up) | Arial | Roboto | DejaVu Sans |
+| Prata (one face, measured on the hero name and all the titles) | Times New Roman | Noto Serif | DejaVu Serif |
 
-- They replace next/font's own fallback (`adjustFontFallback: false` in `layout.tsx`). That one only knows Arial and Times New Roman, so Android and Linux got an unadjusted font, and it is matched to average English text: the hero name came out 13px narrower and a Blog title wrapped to two lines.
-- **Turbopack ignores `adjustFontFallback: false`** (Next 16.4.6; webpack honors it) and still lists its fallback in `--font-jost` etc. So `layout.tsx` sets `--font-jost`, `--font-newsreader` and `--font-newsreader-display` again as an inline style on `<html>`, with only the web font's own family (`primaryFamily()`).
-- **Measure again when a font, a weight or the hero name changes.** Load the page, add the local font as a `FontFace`, and divide the width of the same text in the web font by its width in the local font: that is `size-adjust`. Ascent/descent of the web fonts, in em: Jost 1.07 / 0.375, Newsreader 0.735 / 0.265. Liberation Sans/Serif have the same widths as Arial/Times New Roman, so they stand in for them on Linux. The title faces were measured on 2026-12-10 with Liberation Serif, Noto Serif and DejaVu Serif loaded as `FontFace`s from their files.
-- **Max-widths are in `em`, never `ch`.** `ch` is the width of "0" in the font in use, so a `max-w-[40ch]` paragraph changed width (and re-wrapped) when the web font replaced its fallback. Jost's "0" is 0.6em and light Newsreader's 0.5736em: the design's 44ch is `26.4em`, the lead's 24ch in Newsreader is `13.77em`, and so on.
+- They replace next/font's own fallback (`adjustFontFallback: false` in `layout.tsx`), which only knows Arial and Times New Roman and is matched to average English text.
+- **Turbopack ignores `adjustFontFallback: false`** (Next 16.4.6; webpack honors it) and still lists its fallback in the `--font-*` variables. So `layout.tsx` sets `--font-prata` and `--font-hanken` again as an inline style on `<html>`, with only the web font's own family (`primaryFamily()`).
+- **Measure again when a font changes:** divide the width of the same text in the web font by its width in the local font (shaped, with kerning): that is `size-adjust`. Ascent/descent in em: Prata 0.993 / 0.362, Hanken Grotesk 1 / 0.303. Arimo and Tinos have the same widths as Arial and Times New Roman, so they stand in for them on Linux.
+- **Max-widths are in `em`, never `ch`.** `ch` is the width of "0" in the font in use, so a `ch`-wide paragraph re-wraps when the web font replaces its fallback. "0" is 0.56em in Hanken Grotesk and 0.696em in Prata: the design's 62ch is `34.72em`, the lead's 26ch in Prata is `18.1em`, and so on.
 
 ### Colors (`src/app/globals.css`, `@theme`)
 
-The page is white; the hero and the menu are black and have their own `dark-` tokens.
+Text is black on white and gray, white on black. There are no gray texts: size and font make the hierarchy.
 
 | Token | Hex | Used for |
 | --- | --- | --- |
-| `white` (Tailwind's) | `#FFFFFF` | Page background, text on black buttons |
-| `black` (Tailwind's) | `#000000` | Page text and links, the form button, "New" badge, current job period; hero and menu background |
-| `muted` | `#6B6B6B` | Support text, labels, kickers, footer |
-| `soft` | `#3D3D3D` | Project summaries and tags, current job's impact text, form status, primary button hover |
-| `line` | `#E2E2E2` | Borders, rules between rows and blocks, tags, the white top bar's bottom edge |
-| `field` | `#C4C4C4` | Form field underline at rest (black on focus) |
-| `dim` | `#A6A6A6` | Input placeholders |
-| `faint` | `#B0B0B0` | "Coming soon" row in the Blog (only when there are no posts) |
-| `surface` | `#F4F4F4` | Empty image slots (white instead on the About band) |
-| `band` | `#F9F9F7` | Background of the About and Blog sections |
-| `link-hover` | `#4A4A4A` | Links on hover |
-| `error` | `#B3261E` | Form errors (not in the design; about 6.5:1 contrast on white) |
-| `ivory` | `#F2F0EC` | Hero and menu text, light buttons ("View projects", menu CV button) |
-| `dark-body` | `#D9D6D0` | Hero intro sentence |
-| `dark-soft` | `#B8B8B8` | Hero role line and availability line |
-| `dark-muted` | `#8C8C8C` | Hero photo credit and short line |
-| `dark-dim` | `#777777` | Menu links at rest |
-| `dark-line` | `#262626` | Menu footer border |
+| `white`, `black` (Tailwind's) | | Backgrounds, text, buttons |
+| `band` | `#F4F4F6` | Background of About and Blog |
+| `line` | `#D9D9DE` | Rules between rows |
+| `slot` | `#E3E3E7` | Empty photo slot |
+| `window` | `#0B0B0D` | Screenshot windows over the Moon |
+| `night-field`, `night-line`, `night-dim` | `#0C0C0E`, `#74747C`, `#A6A6AE` | Form fields: background, border, placeholder |
 
-- Links are black (`a` in `globals.css`); links on black set `text-ivory` or `text-white` themselves. The focus outline uses `currentColor`, so it is black on the page and ivory on the hero and menu.
-- `colorScheme` is `light` (`layout.tsx`), the menu `<dialog>` has `scheme-dark`. `themeColor` stays black because the site opens on the black, full-screen hero.
-- The placeholder gray (`#A6A6A6`) and "Coming soon" (`#B0B0B0`) are below 4.5:1 on white; kept as designed.
+- **Focus ring:** `outline: 2px solid var(--focus, #000)`. `[data-tone="night"]` sets `--focus` to white; the hero and the top bar set it to `currentColor`.
+- Links inherit the color around them. `colorScheme` is `light` (`layout.tsx`); Contact is `scheme-dark`. `themeColor` is black because the site opens on the hero's night sky.
 
-### Custom utilities (`globals.css`)
+### Shared classes
 
-| Utility | Value |
-| --- | --- |
-| `gutter-x` | side padding of the top bar, the menu and the hero, `clamp(20px, 5vw, 96px)` (the hero credit and menu footer use the same value) |
-| `gutter-section` | side padding of the sections, `clamp(24px, 10vw, 192px)` (the footer's side margin is the same) |
-| `section-py` | space above and below a section `clamp(56px, 5vw, 96px)` |
-| `section-gap` | gap between a section's blocks `clamp(40px, 3vw, 56px)` |
-| `type-section` | section title: Newsreader 300, `clamp(44px, 4vw, 72px)`, line height 1, tracking -0.03em |
-| `bar-motion` | the top bar's transitions from 9.2: `translate` 350ms `cubic-bezier(.2, .7, .2, 1)` (slides away and back), background, text and border color 250ms `ease` |
-| `animate-nudge` | the scroll cue arrow bobbing up and down |
-| `ease-out-quint` | `cubic-bezier(0.23, 1, 0.32, 1)`, the strong ease-out of every entrance (also `var(--ease-out-quint)`) |
-| `ease-out-sine` | `cubic-bezier(0.61, 1, 0.88, 1)`, a gentle ease-out for the slow fade of the hero photo |
+| Where | Name | Value |
+| --- | --- | --- |
+| `globals.css` | `wrap` | the 1472px column with `clamp(20px, 5vw, 64px)` side padding, used by every block |
+| | `section-py` | space above and below a section, `clamp(80px, 7.2vw, 136px)` |
+| | `type-section` | section titles in Prata, 44–76px (Projects has its own, bigger) |
+| | `bar-link`, `bar-motion` | the top bar's links (line that draws in from the left) and its transitions |
+| | `ease-out-quint`, `ease-out-expo` | `cubic-bezier(.23, 1, .32, 1)`, `cubic-bezier(.16, 1, .3, 1)` |
+| `buttons.ts` | `buttonClass` + `buttonLooks` | 52px pill; `black`, `white` or `outline`. Shrinks to 0.97 while pressed |
+| | `textLinkClass` | underlined link, 44px tall |
 
-Reduced motion turns off every animation, transition and smooth scroll, except the entrances, which keep only a short fade (see Motion).
+### Motion
 
-### Motion (`globals.css` + `ScrollReveal.tsx`)
+**Hero:** the name comes into focus (blur 12px → 0, 1.4s, from 200ms), then the text (1.1s, from 700ms). CSS only (`hero.css`), so it starts with the first paint. Then the sunrise (see Hero).
 
-Not in the design. Two kinds, both seen once per visit, both only on opacity, transform, filter or clip-path (nothing moves the layout):
-
-**Hero entrance, on load.** Two independent clocks, so the text never waits for the photo and the photo is never seen half loaded.
-
-*Text*: CSS keyframes on `data-enter="…"` attributes, so it starts with the first paint, before any JS, and runs on the compositor while the page hydrates. Keyframes only have a `from` (each element animates to its own styles) and use `backwards`, so nothing is left on the element afterwards. The name leads; the rest follows with shrinking gaps:
-
-| `data-enter` | Element | Starts | Duration | Motion |
-| --- | --- | --- | --- | --- |
-| `first` | "Leonardo" | 80ms | 800ms | fade + 24px rise + blur 6px → 0 |
-| `last` | "Carvalho" | 190ms | 800ms | same |
-| `rule` | Short line | 300ms | 600ms | draws out from its center (clip-path) |
-| `role` | "Frontend developer" | 370ms | 600ms | fade + 10px rise |
-| `intro` | Intro sentence | 430ms | 600ms | fade + 10px rise |
-| `status` | Availability line | 480ms | 600ms | fade + 10px rise |
-| `actions` | "View projects" + CV buttons | 520ms | 600ms | fade + 10px rise |
-| `cue` | Scroll arrow | 560ms | 600ms | fade + 10px rise |
-| `bar` | Sticky top bar (`SiteHeader`) | 560ms | 600ms | fade |
-
-*Photo*: waits for its file, then fades in slowly from the black hero; its credit follows.
-
-| Element | Starts | Duration | Motion |
-| --- | --- | --- | --- |
-| Photo | when the image file has loaded | 1600ms, `ease-out-sine` | fade from black to its own opacity |
-| Credit | 400ms after the photo | 800ms | fade |
-
-- `RandomPhoto` wraps the photo and credit in `<div data-photo="loading">` followed by a tiny inline `<script>`. The script runs as soon as the browser reads it (it doesn't wait for React or Next's JS, which on a slow phone arrive ~0.5s after the photo) and sets `data-photo="ready"` on the image's `load` event, or at once if the image is already complete.
-- `globals.css` hides the wrapper's children while `loading`, only under `@media (scripting: enabled)`: with JS off, the photo simply shows. `opacity: 0 !important` there beats the photo's own inline opacity.
-- The wrapper has `suppressHydrationWarning` because the script changes its attribute before React hydrates. A `<script>` rendered by a Server Component and hydrated from the HTML doesn't trigger React's "script tag" warning (that only fires when the client creates one).
-- If the image fails to load, the hero stays black behind the text.
-- Why not `next/script` with `beforeInteractive`: in the App Router its inline scripts are queued (`self.__next_s`) and run by Next's runtime, so they would wait for the JS too.
-- **Cost, LCP:** Chrome counts an element that fades in from opacity 0 when its fade ends. LCP moved from the name at first paint (~0.3s on desktop) to the end of the photo's fade (~1.9s on desktop; 0.95–1.5s on a throttled phone in 3 runs). It is still under Google's 2.5s "good" line; a shorter photo fade lowers it.
-
-**Scroll reveals.** Elements marked `data-reveal` fade and rise into place once, when their top passes 90% of the screen height:
+**Scroll reveals** (`globals.css` + `ScrollReveal.tsx`; not in the design, asked for on 2026-12-09). Elements marked `data-reveal` fade and rise into place once, when their top passes 90% of the screen height:
 
 | Marker | Used on | Motion |
 | --- | --- | --- |
-| `data-reveal="title"` | Section titles (`Section`, Contact) | fade 700ms + 32px rise 1000ms |
-| `data-reveal` | Asides, content blocks, the featured project and each grid project, the Stack, Experience and Blog rows, Education and Languages, the Contact lines and form | fade 600ms + 16px rise 800ms |
+| `data-reveal="title"` | Section titles (`SectionTitle`) | fade 700ms + 32px rise 1000ms |
+| `data-reveal` | Intros, content blocks, projects, rows, the form | fade 600ms + 16px rise 800ms |
 | `data-reveal="image"` | About photo (or its empty slot) | fade + wipe from the top (clip-path) 1000ms |
 
 - `ScrollReveal` (rendered once in `page.tsx`) runs after hydration. It hides (`data-reveal-pending`) **only the elements still below the screen**, so anything already on screen (a reload mid-page, a `#link`) never flickers, and without JS nothing is ever hidden.
-- Elements that come into view in the same frame are staggered in page order: 0, 100, 180, 240, 280, 300ms (shrinking gaps, so it reads as one wave; the 6th on arrive with the last). On desktop this staggers a title and its aside, or the three grid projects; on phones they stack and arrive one by one.
-- The observer's `rootMargin` has a huge top margin, so an element skipped by a jump (a menu link, the End key) counts as in view and is revealed with no delay, never left hidden above the screen.
+- Elements that come into view in the same frame are staggered in page order: 0, 100, 180, 240, 280, 300ms.
+- The observer's `rootMargin` has a huge top margin, so an element skipped by a jump counts as in view and is never left hidden above the screen.
 - Only elements in the HTML when the page hydrates are picked up. Don't mark something that streams in later through `<Suspense>`.
 - The hiding rule is screen-only, so printing shows everything.
-- **Reduced motion:** the hero text is a 400ms fade with no delays (everything appears together), the photo and credit a 400ms fade once the file has loaded; reveals keep a 400ms opacity fade with no movement and no stagger.
 - To add a reveal, put `data-reveal` on a block-level element that has no transform or transition of its own (the attribute sets `transition` on opacity and transform). Mark one container per group, not a container and its children.
 
-### Hero (`Hero.tsx`)
+**Reduced motion:** no sunrise, no movement, no smooth scroll; entrances and reveals keep only a 400ms fade.
 
-- Height: **at least the full screen** on every device (`min-h-svh`, i.e. `100svh`: the viewport with the mobile browser bars showing), and taller if its text needs it. 9.2 uses `min-height: clamp(720px, 56.25vw, 1080px)`; the full-screen height from 2026-12-09 is kept instead.
-- As in 9.2 the text sits in the page flow, centered, with 120px of padding above (under the bar) and 150px below, which keeps it clear of the scroll arrow and the photo credit at any height. Order: name, short line, role, intro sentence (`site.intro`, max 40ch = 24em), availability line (glowing ivory dot + `site.availability`), then "View projects" (ivory, → `#projects`) and "Download resume (PDF)" (outlined, `CvLink`). The buttons wrap to two rows on phones.
-- Known issue: between about 768 and 1480px wide, the two long credits (`jatos`, `campo-profundo`) wrap to 3 lines and overlap the scroll arrow. Not fixed yet.
-- Everything is prerendered except `RandomPhoto`, which sits in `<Suspense fallback={null}>`: it calls `pickRandomHero()` (`connection()` + `Math.random()`), then renders the `next/image` photo (`fill`, `sizes="100vw"`, `loading="eager"`, `fetchPriority="high"`, no blur placeholder: the photo stays hidden until it has loaded, see Motion) and its credit, inside the `data-photo` wrapper (`absolute inset-0`, so `fill` and the credit position against the full hero). The build marks `/` as **Partial Prerender** (◐).
-- Black background of its own (`bg-black text-ivory`), on the white page. `data-hero` on it tells `SiteHeader` where it ends (the bar turns white past it).
-- Overlays from 9.2: black radial ellipse behind the text (46% × 44% at 50% 52%), a 200px dark band at the top (black 85% → 0, so the see-through bar reads white) and a 240px fade to black at the bottom.
-- Scroll arrow (round, → `#projects`): bottom center; hidden at 700px wide and below, where the buttons already lead down.
+### Hero (`Hero.tsx`, `hero.css`, `HeroScene.tsx`, `lib/moon-scene.ts`)
+
+The sun rises over the Moon for 27 seconds. The text goes from white to black exactly where the light reaches it.
+
+- **Placement:** everything hangs from `--light`, the height of the light's edge in the still image: "Leonardo" above it, "Carvalho" and the text below. The variables at the top of `hero.css` (`--h`, `--img`, `--light`, `--name`) and their media queries come straight from the artboard.
+- **Height:** always the whole screen (`100svh`), with a minimum: 660px on desktop (700px in short windows), 900px below 1024px, 740px below 560px. It goes 8px past the bottom edge (`--below`), because `<main>` overlaps the hero's last 6px and would show as a white line while the hero is dark. Controls at the bottom add `--below` to their distance.
+- **Text in two colors:** "Carvalho" and the text exist twice, in black (`.hero-lit`, the real one) and in white (`.hero-dark`, `aria-hidden`). CSS masks cut both along the light, from one position measured on the black copy, so **the two boxes must match exactly**. **Change the text in both** (both read `site.lead`). When a masked control has focus, the ring is drawn on the white copy.
+- **`data-scene` on `.hero`** says what is on screen:
+
+| Value | When | What shows |
+| --- | --- | --- |
+| none | No JS, reduced motion or data saver | Still image, black text |
+| `night` | Before the first paint, until the scene is ready | All dark, white text |
+| `live` | The sunrise is playing | WebGL canvas; `moon-scene.ts` moves the masks on every frame |
+| `still` | The sunrise ended, or couldn't play | Still image, black text |
+
+- An inline script in `Hero.tsx` sets `night` as soon as the browser reads it, so the still image (already lit) never flashes. If the scene hasn't started after 6s, the same script sets `still`. The section has `suppressHydrationWarning` because the attribute changes before React hydrates.
+- **`moon-scene.ts`** falls back to the still image when there is no WebGL, when a test frame takes over 24ms (no real GPU), after 7 slow frames in a row, or on any error. It stops drawing while the hero is off screen, and caps at 60 fps and 2560px of width.
+- The two maps (~740 KB) load after hydration.
+- **Not in the design:** no maximum height (the design stops at 1440px, or 133vw / 150vw / 240vw by screen width) and the 8px past the bottom edge; the sun starts sooner and without a slow start (`START` 0.3s, was 0.6s; no `u^1.12`), so the light comes into view about 1s earlier; the CSS variables are set on the hero, not on `<html>` (less style recalculation); the scene ends by itself, frees the GPU and hands over to the still image (the design redraws the same last frame forever); the pause button only shows while the scene plays; the `night` script; a bit of padding around "Carvalho", because the mask cut the top of the "C"; on phones the two buttons have less padding, because the English labels are longer.
 
 ### Sections (`Section.tsx` + `sections/`)
 
-- Order, as in 9.2: Projects, About, Experience, Blog, Contact. There is no resume section any more: its education and languages moved to Experience, its tools became the Stack in About, and the PDF is linked from five places (see CV links).
-- Every section uses `<Section id title aside band>`: `aria-labelledby` on the title, `gutter-section`, `section-py` and `section-gap` spacing. The aside (intro, max 44ch = 26.4em, + an underlined link) sits right of the title and wraps under it on narrow screens.
-- **Bands:** About and Blog have an off-white background (`band`, `#F9F9F7`) across the whole width, so the page alternates white and off-white. The empty photo slot in About is white there. The footer follows Contact with no margin (the section's bottom padding is the space).
-- **`scroll-margin-top: 72px`**, as in 9.2: a link lands the section 72px down the screen, under the 96px white bar, so the title clears the bar by the section's top padding. That needs the bar on screen after the jump, which `SiteHeader` makes sure of (see Header). After "View projects", the last 72px of the black hero sit under the bar, which shows them as a light gray (it is 94% opaque, as designed).
-- Links to other sites use `ExternalLink`: new tab, "(opens in a new tab)" for screen readers, and a drawn ↗ (an SVG sized in em: Jost has no ↗ glyph, so the character would come from a different system font on each OS). While the URL is a `[placeholder]` it points to `#` in the same tab.
-- **Projects** (server component, no JS): the first project in `projects.ts` is **featured**: 16:10 screenshot (`flex: 1.5 1 520px`) beside the text (kicker "Featured project, category, year", name in light Newsreader, summary, "My role", tags, links). The others go in a grid below a line (`repeat(auto-fit, minmax(min(100%, 320px), 1fr))`: 3 columns on desktop, 1 on phones), each with screenshot, kicker, name, one-line summary, tags and links. "View live" / "Code on GitHub" have an `aria-label` with the project's name ("View Moedinha live", "Moedinha code on GitHub"). An empty screenshot slot reads "[Name screenshot]" (a placeholder name loses its own brackets there). The grid has 8px of bottom padding so the last links' underlines stay inside the section.
-- **About:** 4:5 photo slot (or the real photo via `next/image`), intro sentence in light Newsreader (max 24ch = 13.77em), two muted paragraphs, then the **Stack** below a line: an `h3` and one column per group (`about.stack`).
-- **Experience:** aside link "Download full resume (PDF)" (`CvLink`). Rows: period (180px, "2023 – present", "2022 – 2023": `jobPeriod()` / `yearRange()` in `experience.ts`, en dash) | role in Newsreader + company | impact + stack. The current job (first, no `end`) has a black period and darker impact text (`soft`). Then **Education** (school, "2022 – 2027") and **Languages** ("English, fluent": levels are lowercase because they follow a comma) side by side.
+- Order: Projects, About, Experience, Blog, Contact. `Section` gives the anchor, the background (`tone`: white, band, white, band, night) and the column; `SectionTitle` names it (`aria-labelledby`); `SectionIntro` is the short text under the title.
+- **Links land a section's top at the top of the window** (no `scroll-margin`): its padding (80px or more) clears the 76px bar.
+- `ExternalLink`: new tab, "(opens in a new tab)" for screen readers, and a ↗ icon. While the URL is a `[placeholder]` it points to `#` in the same tab.
+- **Projects** (`projects.css`, client component): a carousel. The list slides by one card + gap in 560ms; the selected card is at full strength, the others are dimmed (24%) with their links hidden but still taking their space, so nothing moves.
+  - **Ways to move it:** the round arrows (`aria-disabled` at the ends, so the focus stays), the progress bars, a click on a card, the arrow keys while one of those buttons has the focus, and dragging sideways with the mouse or a finger (over 48px; the ends resist; `touch-action: pan-y` keeps the page scrolling).
+  - Screen readers get "Project 2 of 4: name" (`aria-live`). Tab only reaches the selected card's links; "View live" / "Code on GitHub" have an `aria-label` with the project's name.
+  - Its title is bigger than the other sections' (56–128px). An empty window reads "[Name screenshot]". Adding a project to `projects.ts` adds a card, a bar and the count.
+  - **Not in the design:** a drag that catches the list while it slides goes on from where it is; the left edge uses `%` instead of `100vw`, which counts the scrollbar and put the cards 7px right of the title; without JS the track scrolls by itself, with every card on.
+- **About:** title and 4:5 photo (or its empty slot) on the left; lead in Prata, two paragraphs and the Stack rows on the right.
+- **Experience:** title, intro and CV button on the left; jobs ("Role at Company"), then Education and Languages on the right.
 
 ### CV links (`CvLink.tsx` + `lib/cv.ts`)
 
 - `lib/cv.ts` checks `existsSync(public/resume.pdf)` once, when the page is prerendered (synchronous I/O is allowed in the static shell); **rebuild after adding the PDF**. It uses `node:fs`, so only server components import it; `page.tsx` passes `hasCv` to `SiteHeader` (a client component) as a prop.
 - `CvLink` renders a `download` link to `site.cvPdf`, or, without the file, a dimmed span (`aria-disabled`, `pointer-events: none`, "(coming soon)" for screen readers), so there is never a dead link. It has no hooks, so server and client components can both use it.
-- Used in the top bar ("Download resume", from 1000px), the hero ("Download resume (PDF)"), Experience ("Download full resume (PDF)"), Contact ("Resume (PDF)") and the menu footer ("Download resume (PDF)").
+- Used in four places, always "Download resume": the hero, the top bar (past the hero, from 1024px), Experience and the menu.
 
 ### Blog (`sections/Blog.tsx`)
 
-- Aside: intro + "Open Study Journal ↗" (new tab).
-- Each post is one row-wide link (new tab): date ("November 30, 2026") + reading time ("1 min read") (+ "New") | Newsreader title (underlined on hover) + excerpt. The Study Journal is in English like the page, so title and excerpt need no `lang` of their own; add `lang` there if posts ever switch language.
-- Up to 3 posts, as many as there are (9.2 dropped the "Coming soon" filler). Only when the API returns none, one "Coming soon" row shows, so the section is never empty (not in the design).
+- The 2 latest posts side by side (a third would sit alone on its own row): date and reading time, title (link, new tab), excerpt. "Open Study Journal" sits right of the title. The Study Journal is in English like the page; add `lang` to title and excerpt if posts ever switch language.
+- When the API returns no posts, one "Coming soon" line shows, so the section is never empty (not in the design).
 
 ### Contact (`sections/Contact.tsx` + `ContactForm.tsx`)
 
-- Centered, as in 9.2: title, intro (with `site.replyTime`), the email as a big light Newsreader link, LinkedIn ↗, GitHub ↗ (new tab once they are real URLs) and "Resume (PDF)" (`CvLink`), then the form with underline-only inputs.
-- `ContactForm` uses `useActionState(sendMessage)`: the button shows "Sending…" and is disabled while sending; each field gets `aria-invalid` + its error message (`aria-describedby`); a `role="status"` line below the button announces the result.
+- Black. On the left: title, intro (with `site.replyTime`), the email in Prata, LinkedIn and GitHub. On the right: the form.
+- `ContactForm` uses `useActionState(sendMessage)`: the button shows "Sending…" and is disabled while sending; each field gets `aria-invalid` (2px white border) + its error message in bold white (`aria-describedby`); a `role="status"` line beside the button (below it on phones) announces the result.
 - React 19 resets a form after its action runs; on error the action returns the typed `values`, which go back in as `defaultValue`, so nothing is lost. On success the form is cleared.
-- Nothing moves when the form answers. Each field always ends with a reserved 20px line for its error (the gaps around it shrank by as much: 6 + 20 + 2 = the design's 28px). The button stacks "Send message" and "Sending…" in one grid cell, so it keeps the longer label's width. The status line has two lines reserved, since the longer messages wrap on phones.
+- Nothing moves when the form answers (the design's fields do): each field always ends with a reserved line for its error, the button stacks "Send message" and "Sending…" in one grid cell, and the status has two lines reserved.
+
+### Footer (`SiteFooter.tsx`, `FooterMoon.tsx`, `lib/footer-moon.ts`)
+
+Goes on from Contact in black: a living Moon and "Back to top" (one link), then the copyright and the Moon data credit.
+
+- **The Moon** is a WebGL sphere. One second is one day: it goes through all its phases (29.5s) and sways a little (libration), tilted as seen from Brazil. It starts as a 4-day crescent, the same picture as the still image under it, so the switch isn't noticed.
+- **Mouse:** moving it anywhere in the footer brings the light from its side, and the Moon turns slightly toward it. 1.2s after it stops, the Moon goes back to its own pace. On touch, only a finger dragging on the Moon does this (`touch-pan-y` keeps the page scrolling).
+- **Light on the page:** the map (157 KB) only loads when the visitor is within 700px of it; about 30 frames a second, at most 640px, and nothing is drawn while it is off screen or paused.
+- The still image stays with reduced motion, data saver, no WebGL, a slow GPU or no JS; the pause button only shows while the Moon runs.
+- **Not in the design:** its pause button only pauses this Moon (in the design one button pauses both), and the mouse does nothing while it is paused.
 
 ### Header and menu (`SiteHeader.tsx`)
 
-- 96px bar fixed at the top, over the hero: **Leonardo Carvalho** (→ `#top`) | the section links (centered) | an outlined **Download resume** button (`CvLink`). Below 1000px wide, the links and the CV button give way to a **Menu** pill.
-- **Three looks** (`barLooks`), as in 9.2:
-  - over the hero: see-through, white text, Menu pill with a white 50% border and a white 16% dot;
-  - once the hero's bottom edge is above the bar's: white 94% with a 12px backdrop blur, black text, a `line` bottom border, pill border black 25%, dot black 6%;
-  - before hydration (and with JS off), when the bar doesn't know where it is yet: white with `mix-blend-mode: difference`, which reads white on the hero and black on the page. The switch from it causes no animation: `bar-motion` is only added a frame after the first real look.
-- **Hides while scrolling down** past the hero (`translate: 0 -100%`) and comes back as soon as the page scrolls up (6px of slack each way), as in 9.2. It never hides over the hero or with the menu open, and focus coming into it brings it back.
-- Not in the design: it **stays on screen through a jump to a section** (an in-page link, a page opened at `/#section`, back/forward), until `scrollend` or 1.5s. The design's own logic hid it on every jump down, which left the 72px scroll margin as a strip of the block above (on "View projects": the hero's arrow and credit).
-- It is `position: fixed`, not `sticky` as in 9.2: Chrome scrolls a focused element into view, and Tab into the hidden sticky bar sent the page back to the top. A fixed bar is never scrolled to.
-- Name, links and CV button use `text-inherit` / `border-current`, so they follow the bar's 250ms color change; the Menu pill's border and dot have their own 250ms transitions.
-- The menu is a native `<dialog>` opened with `showModal()`. The browser traps focus in it, makes the page behind inert, closes it on **Esc** and gives focus back to the Menu button. `html:has(dialog[open])` stops the page from scrolling behind it.
-- Inside: the name and a **Close** pill (ivory 50% border, transparent), the section links in light Newsreader (`dark-dim`, ivory on hover/focus), and a footer with the email and an ivory "Download resume (PDF)" button.
-- Below 360px wide the pills show only their icon (the button keeps its `aria-label`).
-- Section links come from `sections` in `site.ts`. In the menu, a click closes the dialog first, then scrolls to the section with `scrollIntoView()` (which respects reduced motion) and updates the URL hash; the bar's links are plain anchors (smooth scroll from CSS).
+- 76px bar fixed at the top. From 1024px: the brand | the section links | past the hero, a "Download resume" pill. Below that: the brand | a **Menu** pill. The brand reads "Portfolio" over the hero and "Leonardo Carvalho" past it. The current section's link is underlined (`aria-current="location"`).
+- **Looks** (`barLooks`): see-through in white over the hero; white once 24% of the hero has scrolled; past the hero, the background of the section under it, read from `data-tone`. Before hydration (and with JS off) it is white with `mix-blend-mode: difference`, which reads on any background; `bar-motion` is only added a frame after the first real look, so the switch isn't animated.
+- **Hides while scrolling down** past the hero and comes back as soon as the page scrolls up (6px of slack each way), or when focus comes into it.
+- It is `position: fixed`, not `sticky` as in the design: Chrome scrolls a focused element into view, and Tab into a hidden sticky bar sent the page back to the top.
+- The CV pill keeps its place while hidden (fixed 186px width) and the links slide over it with a transform. In the design it appears with `display`, which would shift the links. **If the label changes, adjust the 186px and the links' 214px** (186 + 14 gap + 14 so the last link's text meets the edge).
+- "Skip to content" is the first thing Tab reaches (→ `#projects`).
+- The menu is a native `<dialog>` opened with `showModal()`. The browser traps focus in it, makes the page behind inert, closes it on **Esc** and gives focus back to the Menu button. `html:has(dialog[open])` stops the page from scrolling behind it. White, with the name, a **Close** pill, the links in Prata 44px and the CV button.
+- Section links come from `sections` in `site.ts`. In the menu, a click closes the dialog first, then scrolls to the section with `scrollIntoView()` and updates the URL hash; the bar's links are plain anchors (smooth scroll from CSS).
 - `scrollbar-gutter: stable` on `html`: locking the scroll removes a classic (Windows-style) scrollbar, and without the reserved gutter the menu's bar was 15px wider than the page's, so "Close" sat 15px right of "Menu".
 
 ---
@@ -296,11 +257,11 @@ Placeholders in square brackets (`[Your photo]`, `[Category]`…) come from the 
 
 | File | What to fill in |
 | --- | --- |
-| `site.ts` | email, LinkedIn URL, reply time (name, role, intro, availability and GitHub are set). The email shows big in Contact and in the menu |
-| `about.ts` | photo (put it in `src/assets/` and import it), caption, two paragraphs (the intro sentence and the Stack are set) |
+| `site.ts` | email, LinkedIn URL, reply time (name, role, hero sentence and GitHub are set). The email shows in Contact |
+| `about.ts` | photo (put it in `src/assets/` and import it), two paragraphs (the intro sentence and the Stack are set) |
 | `experience.ts` | each job's impact and the 2022–2023 job's stack (leave `end` out for the current job; periods, roles, education and languages are set) |
-| `public/resume.pdf` | the full CV. Until it exists the five CV links are dimmed and not links; **rebuild/redeploy after adding it** (the check runs when the page is prerendered) |
-| `projects.ts` | 4 projects (the first is featured). Moedinha is partly filled (category, year, tags, code link to the `porquinho` repo: check that the repo is public); add its summary, role, live URL and a 16:10 screenshot (`src/assets/projects/`), and the other 3 |
+| `public/resume.pdf` | the full CV. Until it exists the four CV links are dimmed and not links; **rebuild/redeploy after adding it** (the check runs when the page is prerendered) |
+| `projects.ts` | 4 projects. Moedinha is partly filled (category, year, tags, code link to the `porquinho` repo: check that the repo is public); add its live URL and a 16:10 screenshot (`src/assets/projects/`), and the other 3 |
 
 `site.ts` exports `isPlaceholder()`: the email link (`emailHref`) and external links (`ExternalLink` in `Section.tsx`) point to `#` while their value is still a `[placeholder]`.
 
@@ -309,7 +270,7 @@ Placeholders in square brackets (`[Your photo]`, `[Category]`…) come from the 
 ## 6. Data and integrations
 
 - **Study Journal** (Leonardo's blog, `~/projects/blog`): `GET https://study-journal.up.railway.app/api/posts` returns the published posts, newest first. (The `…-production-37c79656` URL written in the blog's CONTEXT.md returns 404; this one works.)
-  - `lib/study-journal.ts` → `getLatestPosts(3)` is a `'use cache'` function. It fetches on the **server** (so the blog API's CORS list doesn't matter), validates the fields with zod (`slug`, `title`, `excerpt`, `publishedAt`, `readingMinutes`), builds each post URL (`/posts/<slug>`) and flags the newest post as **New** if it is at most 14 days old.
+  - `lib/study-journal.ts` → `getLatestPosts(2)` is a `'use cache'` function. It fetches on the **server** (so the blog API's CORS list doesn't matter), validates the fields with zod (`slug`, `title`, `excerpt`, `publishedAt`, `readingMinutes`) and builds each post URL (`/posts/<slug>`).
   - Success → `cacheLife('hours')`: part of the prerendered page, refreshed in the background at most once an hour (build output: revalidate `1h`, expire `1d`).
   - Failure (8 s timeout, HTTP error, bad JSON) → one retry after 1.5 s (the Railway service sleeps when idle), then `[]` with `cacheLife('minutes')`, so the section shows only its "Coming soon" row and tries again soon. The page never breaks because of the blog.
 - **Resend:** sends the contact form to Leonardo's inbox (`app/actions.ts` → `sendMessage`).
@@ -356,22 +317,20 @@ pnpm start    # serve the production build (after pnpm build)
 | --- | --- | --- |
 | **Next.js** instead of Vite | The Study Journal API only accepts browser requests from its `CORS_ORIGINS`; a server fetch avoids that. Also Server Actions for the form and full HTML for SEO | Needs a Node host (Vercel) instead of any static host |
 | New folder `~/projects/portfolio` | The old `~/projects/Portifolio` holds earlier static projects and stays untouched | Two similar folder names |
-| `cacheComponents` kept on (Next 16 default) | Static shell + streaming: the page is prerendered and only the random hero photo is rendered per request | Random values and fetches need `connection()` + `<Suspense>` or `'use cache'`, or the build fails |
-| Hero photos in `src/assets/` (imported), not `public/` | Next reads their size; the files get hashed, cacheable URLs | Adding a photo means importing it in `heroes.ts` |
-| Hero name font cut down to the letters of the name | 4 KB instead of 129 KB: the name is painted in its own font from the first frame instead of swapping ~1.5s later on phones | Changing the name means running `scripts/subset-hero-font.py` again (needs Python + fonttools) |
-| Hero photo hidden until loaded, revealed by an inline script | The photo is never seen blurry or half loaded, and doesn't wait for React | LCP is now the end of the photo's 1.6s fade (§4, Motion) |
-| Random pick in `lib/hero.ts`, not in the component | React's purity lint rule (`react-hooks/purity`) rejects `Math.random()` in a component body; a data helper with `connection()` is the pattern from the Next docs | — |
-| Netuno photo is only 1059×1059 | It is the file from the design | It is upscaled on wide screens (a little soft) |
+| `cacheComponents` kept on (Next 16 default) | The page is fully prerendered; the Blog refreshes hourly through `'use cache'` | Random values and fetches need `connection()` + `<Suspense>` or `'use cache'`, or the build fails |
+| Images in `src/assets/` (imported), not `public/` | Next reads their size; the files get hashed, cacheable URLs | Adding one means importing it |
+| Sunrise drawn by a **WebGL shader** from real relief data, not a video | The light and the text masks come from the same formula, so they always match; sharp at any size; ~740 KB instead of several MB | Needs a GPU; without one the still image shows. Not testable at full speed in headless browsers (no GPU) |
+| Hero starts dark through an inline script | The still image is already lit: without it, a bright flash before the night | A visitor with a slow connection sees the dark hero for up to 6s, then the still image |
 | Blog posts fetched on the server with `'use cache'` | No CORS change in the blog API; posts are in the HTML (SEO); one request per hour at most | New posts can take up to an hour to show |
 | Contact form through a **Server Action + Resend** | No API route or third-party form service; the API key stays on the server | Needs a Resend account; the free sender only reaches your own inbox |
-| White page only, black hero and menu | The 9.2 design (2026-12-10); no theme switch | People with a dark system theme still see the white site |
-| Top bar see-through on the hero, white past it, hidden while scrolling down | The 9.2 design (updated 2026-12-10) | A scroll listener in `SiteHeader`; before hydration it falls back to the earlier blend-mode bar. Kept on screen after section links so the 72px scroll margin sits under it |
-| Titles load the whole variable Newsreader (~129 KB) | `next/font/google` only gives the `opsz` axis with every weight, and the titles need it for their display cut at large sizes | A heavier download than two static weights; not preloaded, with matched fallbacks, so it costs no layout shift. A cut to weights 300–400 with `scripts/` would be smaller |
-| CV linked in five places, not a resume section | 9.2 is "optimized for recruiters": the PDF is one click away from anywhere | All five are dimmed until `public/resume.pdf` exists and the site is rebuilt |
-| Own metric-matched fallback fonts instead of next/font's | next/font's fallback only exists where Arial and Times New Roman do and is matched to average English text; ours cover Android and Linux and are measured on the site's text (§4, Fonts) | The numbers must be measured again when a font, a weight or the hero name changes. Turbopack ignores `adjustFontFallback: false`, hence the inline `--font-*` override in `layout.tsx` |
-| Max-widths in `em`, not `ch` | `ch` follows the font in use, so text re-wrapped when the web font arrived | Converting a design value in ch needs the font's "0" width (Jost 0.6em, light Newsreader 0.5736em) |
+| White page only, black hero top, Contact and footer | The 11.1c design; no theme switch | People with a dark system theme still see the white site |
+| Top bar see-through on the hero, then in the color of the section under it, hidden while scrolling down | The 11.1c design | A scroll listener in `SiteHeader`; a new section needs a `tone` |
+| Hero name and titles share one font file | Prata has one weight and is 19 KB, so it can be preloaded whole; no cut-down file to rebuild when the name changes | — |
+| CV linked in four places, not a resume section | The PDF is one click away from anywhere | All four are dimmed until `public/resume.pdf` exists and the site is rebuilt |
+| Own metric-matched fallback fonts instead of next/font's | next/font's fallback only exists where Arial and Times New Roman do and is matched to average English text; ours cover Android and Linux and are measured on the site's text (§4, Fonts) | The numbers must be measured again when a font changes. Turbopack ignores `adjustFontFallback: false`, hence the inline `--font-*` override in `layout.tsx` |
+| Max-widths in `em`, not `ch` | `ch` follows the font in use, so text re-wrapped when the web font arrived | Converting a design value in ch needs the font's "0" width (Hanken Grotesk 0.56em, Prata 0.696em) |
 | `scrollbar-gutter: stable` on `html` | The open menu's bar lines up with the page's with classic scrollbars | With classic scrollbars, Chrome sizes `vw` from the width minus the gutter, so `vw`-based sizes are ~1% smaller there (1425 instead of 1440px) |
-| Entrances in **CSS + one IntersectionObserver**, no animation library | The hero runs before hydration and stays smooth while the page loads; reveals are plain attributes on server components, no wrappers | Timings live in `globals.css` and `ScrollReveal.tsx`; tune them there |
+| Entrances in **CSS + one IntersectionObserver**, no animation library | The hero runs before hydration and stays smooth while the page loads; reveals are plain attributes on server components, no wrappers | Timings live in `hero.css`, `globals.css` and `ScrollReveal.tsx`; tune them there |
 
 ---
 
@@ -388,6 +347,45 @@ pnpm start    # serve the production build (after pnpm build)
 ## 11. Changelog
 
 > Add a new entry **at the top** for every change: date, what changed and why.
+
+### 2026-12-24 — Projects is a carousel again
+
+- Leonardo asked for the design's Projects. In artboard 11.1c that section had changed from a featured project + rows to the carousel of artboard 9, with 4 new Moon images (`project-1..4.webp` replaced). It was the only change in the artboard since the footer Moon.
+- New `projects.css`; `Projects.tsx` is a client component; `ArrowLeftIcon` and `ArrowRightIcon` are back; `SectionTitle` takes a `className`; `type-feature` and `type-item` are gone.
+- **Content:** category and the year of every project show again. The summary and "My role" have no place in the design; both were still placeholders, so they left `projects.ts`. The intro under the title is gone too.
+- Checked in headless Chromium at 1920, 1440, 1280, 820, 390 and 340px wide: cards line up with the title, same height in all of them, no horizontal overflow; arrows, bars, card click, arrow keys, mouse drag (short, vertical, at the ends, mid-slide) and touch swipe; Tab order; no layout shift, no console errors; no JS.
+
+### 2026-12-24 — Living Moon in the footer
+
+- Leonardo asked for the Moon animation at the end of 11.1c. The artboard had changed since it was applied: its footer now has a Moon that goes through its phases and follows the mouse, instead of a still crescent (new `FooterMoon.tsx`, `lib/footer-moon.ts`, `footer-map.webp`, `footer-still.webp`; `crescent.webp` removed).
+- The WebGL code both Moons need moved from `moon-scene.ts` to `lib/webgl.ts`. The hero looks and behaves the same.
+- Checked in headless Chromium at 1440×900 and 390×844: a whole month of phases, mouse on both sides, touch drag without scrolling the page, pause and resume, "Back to top", no layout shift, no console errors; the map isn't requested at the top of the page; reduced motion, no JS and no WebGL keep the still image. The hero was checked again halfway through the sunrise.
+
+### 2026-12-24 — The hero always fills the screen
+
+- Leonardo saw a white line at the bottom of the screen before the sunrise, and a hero that didn't cover the whole screen. The line was `<main>`, which overlaps the hero's last 6px: the hero now ends 8px below the screen (`--below` in `hero.css`). The design's height limits are gone too, so tall monitors, narrow windows and long phones are covered. The still image's `sizes` follows the new height.
+- Checked in headless Chromium at 18 sizes, from 344×882 to 3840×2000 and 1080×1920: the hero reaches the bottom edge, no white line, nothing overflows.
+
+### 2026-12-24 — The sunrise starts a little sooner
+
+- Leonardo asked for a slightly faster start, so visitors see right away that the hero is animated. The light comes into view about 1s earlier (`START` and `sunAltitude()` in `moon-scene.ts`). The climb still takes 27s and ends on the same frame.
+
+### 2026-12-24 — Fix: the two copies of "Carvalho" were misaligned during the sunrise
+
+- Leonardo saw an empty strip where the light crosses "Carvalho", and the white part out of line with the black. The white copy sat 0.1em (7 to 18px) above the black one: the negative margin that gives the masks room collapsed through `.hero-last`. It is `display: flow-root` now, which stops the collapse. The black name didn't move.
+- Checked in headless Chromium at 1920, 1440, 1280, 820 and 390px wide: both copies in the same place, and no gap with the light halfway through the name.
+
+### 2026-12-24 — Landing page 11.1c (sunrise on the Moon)
+
+- Leonardo asked to change the site's CSS to artboard **11.1c** (`project/Landing-16.dc.html`) and, asked about the hero, chose the animated Moon over the 4 random photos. The copy, anchors, form logic, blog fetch, CV logic and scroll reveals are the same.
+- **Hero:** a WebGL sunrise over the Moon with text that goes from white to black along the light; still image as fallback; pause button (new `hero.css`, `HeroScene.tsx`, `lib/moon-scene.ts`, `src/assets/moon/`). Role, availability and intro are now one sentence (`site.lead`).
+- **Look:** Prata and Hanken Grotesk (were Newsreader and Jost), with new measured fallbacks; black text everywhere; pill buttons (`buttons.ts`); white / `#F4F4F6` / black sections in a 1472px column; new color tokens.
+- **Layout:** Projects in rows instead of a grid, screenshots in windows over the Moon; About and Experience in two columns; Blog with 2 posts side by side; Contact black, with the form beside the links; footer with a crescent Moon.
+- **Top bar and menu:** 76px, takes the color of the section under it, underlines the current section, links from 1024px; white menu; new "Skip to content". The code that kept the bar on screen through jumps is gone: it was there for the 72px scroll margin, which is gone too.
+- **Removed:** the 4 hero photos, `heroes.ts`, `lib/hero.ts`, `newsreader-hero.woff2`, `scripts/subset-hero-font.py`. No longer shown: project category (still in `projects.ts`), the year of the 3 smaller projects, the photo caption, the "New" badge, the CV link in Contact, the email in the menu. `/` is now fully static (no per-visit pick).
+- Differences from the artboard are listed in §4 ("Not in the design").
+- Checked in headless Chromium on production builds at 1920, 1440, 820, 390 and 340px wide: no horizontal overflow, nothing left hidden, no console errors; bar looks on every section, hiding, focus, links and `/#contact`; menu focus, Esc and links; form errors keep the typed text and move nothing; hero with reduced motion, no JS, no WebGL and maps that never arrive; pause, resume and resize. Layout shift with fonts delayed 2.5s: at most 0.0012 on Windows/macOS, Android and Linux font sets. Lint and types pass.
+- **Not checked:** the sunrise at full speed on a real GPU, and real phones (the test browser has no GPU: the scene was stepped through at fixed moments).
 
 ### 2026-12-14 — Site translated to English
 

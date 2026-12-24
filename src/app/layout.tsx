@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { CSSProperties } from "react";
-import { Jost, Newsreader } from "next/font/google";
-import localFont from "next/font/local";
+import { Hanken_Grotesk, Prata } from "next/font/google";
 import { site } from "@/content/site";
 import "./globals.css";
 
@@ -12,52 +11,24 @@ import "./globals.css";
  * puts its fallback in the --font-* variables; fontVariables below fixes it.
  */
 
-/**
- * Titles: sections, projects, jobs, posts, the menu (weights 300 and 400).
- * The whole variable font (weights 200–800): next/font only includes the optical size
- * axis (opsz) with the full weight range, and opsz is what gives the large sizes their
- * fine display cut. Not preloaded: it is first needed below the hero, so it doesn't
- * compete with the hero photo; the matched fallbacks in globals.css hold the layout
- * until it arrives.
- */
-const newsreaderDisplay = Newsreader({
+/** The hero name and every title. One weight, 19 KB: preloaded, so the name is painted in it. */
+const prata = Prata({
   subsets: ["latin"],
-  axes: ["opsz"],
-  variable: "--font-newsreader-display",
-  display: "swap",
-  preload: false,
-  adjustFontFallback: false,
-});
-
-/**
- * Only the name in the hero (light 300). A 4 KB cut of Newsreader with just the letters
- * of the name, weight 300 and the opsz axis (scripts/subset-hero-font.py; run it again
- * if the name in site.ts changes). Small enough to arrive with the CSS, so the name is
- * painted in its own font from the first frame instead of swapping later. "block":
- * the name starts invisible anyway (hero entrance), and the matched fallback in
- * globals.css takes over if the file ever takes longer than ~3s.
- * next/font/local names the family after this variable ("newsreaderHero"). Keep it
- * different from "newsreader": family names ignore case, so it would merge with the
- * title font above and the name could be drawn with the big file instead.
- */
-const newsreaderHero = localFont({
-  src: "../assets/fonts/newsreader-hero.woff2",
-  weight: "300",
-  style: "normal",
-  variable: "--font-newsreader",
-  display: "block",
-  adjustFontFallback: false,
-});
-
-/** Interface and body text. */
-const jost = Jost({
-  subsets: ["latin"],
-  variable: "--font-jost",
+  weight: "400",
+  variable: "--font-prata",
   display: "swap",
   adjustFontFallback: false,
 });
 
-/** First family of a next/font font, without next/font's fallback: "'Jost'". */
+/** Interface and body text (weights 400, 500 and 600, from the variable font). */
+const hanken = Hanken_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-hanken",
+  display: "swap",
+  adjustFontFallback: false,
+});
+
+/** First family of a next/font font, without next/font's fallback: "'Prata'". */
 function primaryFamily(font: { style: { fontFamily: string } }) {
   return font.style.fontFamily.split(",")[0].trim();
 }
@@ -67,9 +38,8 @@ function primaryFamily(font: { style: { fontFamily: string } }) {
  * alone, so the stacks in globals.css go straight to the matched fallbacks.
  */
 const fontVariables = {
-  "--font-newsreader-display": primaryFamily(newsreaderDisplay),
-  "--font-newsreader": primaryFamily(newsreaderHero),
-  "--font-jost": primaryFamily(jost),
+  "--font-prata": primaryFamily(prata),
+  "--font-hanken": primaryFamily(hanken),
 } as CSSProperties;
 
 export const metadata: Metadata = {
@@ -85,8 +55,7 @@ export const metadata: Metadata = {
 
 /**
  * The page is white (light form controls and scrollbar); the browser bar stays black
- * because the site opens on the black, full-screen hero. The menu sets its own
- * dark scheme.
+ * because the site opens on the hero's night sky. Contact sets its own dark scheme.
  */
 export const viewport: Viewport = {
   themeColor: "#000000",
@@ -97,7 +66,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${newsreaderDisplay.variable} ${newsreaderHero.variable} ${jost.variable} antialiased`}
+      className={`${prata.variable} ${hanken.variable} antialiased`}
       style={fontVariables}
     >
       <body>{children}</body>
